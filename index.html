@@ -22,6 +22,7 @@ input,select,textarea{width:100%;padding:13px;margin:5px 0;border-radius:10px;bo
 button{width:100%;padding:13px;margin:4px 0;border-radius:10px;border:0;font-weight:800;font-size:16px;cursor:pointer}
 .btn-main{background:#0F2A44;color:#E8D48B} .btn-in{background:#1E7A34;color:#fff} .btn-out{background:#fff;color:#111;border:1px solid #999} .btn-del{background:#EEE;color:#555}
 .btn-venta{background:#C9A86A;color:#111} .btn-editar{background:#FFF8E6;color:#0F2A44;border:1px dashed #C9A86A}
+.btn-excel{background:#1E7A34;color:#fff} .btn-pdf{background:#D32F2F;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .prod{background:#fff;border:1px solid #DDD;border-radius:16px;overflow:hidden}
 .prod img{width:100%;height:160px;object-fit:cover;background:#EEE}
@@ -83,6 +84,21 @@ label.foto-btn{display:block;background:#F8F8F8;padding:12px;border-radius:10px;
 </div>
 
 <div class="header"><img src="logo.png" class="logo-header" alt="D'MALU"><p>Calidad que pisa fuerte • <span id="estado">0 productos</span> • <span class="nube">☁️ NUBE - TIEMPO REAL</span><br>👤 Usuario: <b id="usuarioActual" style="color:#E8D48B">-</b> • <span onclick="cerrarSesion()" style="text-decoration:underline;cursor:pointer">Cambiar usuario</span></p></div>
+
+<!-- NUEVO: 2 REPORTES SEPARADOS -->
+<div class="card" style="border:2px solid #0F2A44">
+<h3 style="margin:0;color:#0F2A44;text-align:center">📥 DESCARGAR REPORTES</h3>
+<p style="text-align:center;font-size:13px;color:#555;margin:6px 0">Cada reporte por separado</p>
+
+<div style="background:#0F2A44;color:#E8D48B;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:10px">📦 REPORTE DE INVENTARIO</div>
+<button class="btn-excel" onclick="descargarInventarioExcel()">📊 INVENTARIO - EXCEL</button>
+<button class="btn-pdf" onclick="descargarInventarioPDF()">📄 INVENTARIO - PDF / IMPRIMIR</button>
+
+<div style="background:#C9A86A;color:#111;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:12px">💰 REPORTE DE VENTAS</div>
+<button class="btn-excel" onclick="descargarVentasExcel()">📊 VENTAS - EXCEL</button>
+<button class="btn-pdf" onclick="descargarVentasPDF()">📄 VENTAS - PDF / IMPRIMIR</button>
+</div>
+
 <div class="tabs"><button id="tabInv" class="activo" onclick="cambiarTab('inv')">📦 INVENTARIO</button><button id="tabVen" onclick="cambiarTab('ven')">💰 VENTAS</button></div>
 
 <div id="seccionInv">
@@ -301,6 +317,75 @@ function mostrarVentas(){
   var html=''; ventas.forEach(function(v){ var t=(v.marca+' '+v.codigo+' '+v.vendedor).toLowerCase(); if(q && t.indexOf(q)===-1) return; html+='<div class="venta-item"><span class="fecha-venta">📅 '+v.fechaHora+'</span><br><b>'+v.marca+'</b> - '+v.categoria+'<br>'+v.codigo+' | Talla '+v.talla+' | Taco '+v.numeroTaco+' | Planta '+v.tipoPlanta+' | Color '+v.color+'<br>'+v.cantidad+' pares x '+v.precioVenta+' Bs. = <b>'+v.total+' Bs.</b><br>👤 Vendido por: <b>'+(v.vendedor||'Sin vendedor')+'</b><br>🔄 Registrado por usuario: <b>'+(v.modificadoPor||v.vendedor||'-')+'</b> | Pago: '+v.pago+' | Ganancia: '+v.ganancia+' Bs.</div>'; });
   document.getElementById('listaVentas').innerHTML=html||'<p style="text-align:center">Aún no hay ventas</p>';
 }
+
+// --- NUEVO: 2 REPORTES SEPARADOS ---
+function limpiarCSV(t){ if(t===null||t===undefined) return ''; t=String(t).replace(/"/g,'""').replace(/\n/g,' '); return '"'+t+'"'; }
+function descargarArchivoCSV(nombre, contenido){
+  var blob=new Blob(['\uFEFF'+contenido],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=nombre;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// --- REPORTE 1: SOLO INVENTARIO ---
+function descargarInventarioExcel(){
+  if(Object.keys(datos).length===0) return alert('Aún no hay inventario para descargar');
+  var csv='D\'MALU - REPORTE INVENTARIO - '+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'\n\n';
+  csv+='Codigo,Categoria,Marca,Numero Taco,Tipo Planta,Talla,Color,Detalles,Precio Compra,Precio Venta,Stock,Registrado Por,Ultimo Cambio,Ultimo Cambio Por,Ultimo Cambio Fecha\n';
+  Object.keys(datos).forEach(function(id){
+    var p=datos[id];
+    csv+=[limpiarCSV(p.codigo),limpiarCSV(p.categoria),limpiarCSV(p.marca),limpiarCSV(p.numeroTaco),limpiarCSV(p.tipoPlanta),limpiarCSV(p.talla),limpiarCSV(p.color),limpiarCSV(p.detalles),p.pc||0,p.pv||0,p.cant||0,limpiarCSV(p.registradoPor),limpiarCSV(p.ultimoCambioAccion),limpiarCSV(p.ultimoCambioPor),limpiarCSV(p.ultimoCambioFecha)].join(',')+'\n';
+  });
+  var totalStock=Object.keys(datos).reduce(function(a,id){return a+(datos[id].cant||0)},0);
+  csv+='\nTotal productos,'+Object.keys(datos).length+',Total pares en stock,'+totalStock+'\n';
+  descargarArchivoCSV('DMALU-Inventario-'+new Date().toISOString().slice(0,10)+'.csv', csv);
+  alert('✅ Excel de INVENTARIO descargado.');
+}
+function descargarInventarioPDF(){
+  if(Object.keys(datos).length===0) return alert('Aún no hay inventario para descargar');
+  var totalStock=Object.keys(datos).reduce(function(a,id){return a+(datos[id].cant||0)},0);
+  var w=window.open('','_blank');
+  var h='<html><head><meta charset="UTF-8"><title>D\'MALU Inventario</title><style>body{font-family:system-ui;padding:16px} h1{color:#0F2A44;text-align:center} h2{background:#0F2A44;color:#E8D48B;padding:8px;border-radius:8px} table{width:100%;border-collapse:collapse;font-size:11px} th,td{border:1px solid #ccc;padding:5px;text-align:left} th{background:#0F2A44;color:#fff} .res{background:#FFF8E6;padding:10px;border-radius:10px;text-align:center;font-weight:800}</style></head><body>';
+  h+='<h1>D\'MALU - Reporte de Inventario</h1><p style="text-align:center">'+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'</p>';
+  h+='<div class="res">Productos: '+Object.keys(datos).length+' | Total pares en stock: '+totalStock+'</div>';
+  h+='<h2>📦 INVENTARIO ACTUAL</h2><table><tr><th>Código</th><th>Categoría</th><th>Marca</th><th>Talla</th><th>Taco</th><th>Planta</th><th>Color</th><th>Precio Compra</th><th>Precio Venta</th><th>Stock</th><th>Registrado Por</th></tr>';
+  Object.keys(datos).forEach(function(id){ var p=datos[id]; h+='<tr><td>'+(p.codigo||'')+'</td><td>'+(p.categoria||'')+'</td><td>'+(p.marca||'')+'</td><td>'+(p.talla||'')+'</td><td>'+(p.numeroTaco||'')+'</td><td>'+(p.tipoPlanta||'')+'</td><td>'+(p.color||'')+'</td><td>'+(p.pc||0)+' Bs.</td><td>'+(p.pv||0)+' Bs.</td><td>'+(p.cant||0)+'</td><td>'+(p.registradoPor||'')+'</td></tr>'; });
+  h+='</table><p style="text-align:center;margin-top:20px">--- Fin del reporte Inventario D\'MALU ---</p>';
+  h+='<script>window.onload=function(){window.print()}<\/script></body></html>';
+  w.document.write(h); w.document.close();
+}
+
+// --- REPORTE 2: SOLO VENTAS ---
+function descargarVentasExcel(){
+  if(ventas.length===0) return alert('Aún no hay ventas para descargar');
+  var csv='D\'MALU - REPORTE VENTAS - '+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'\n\n';
+  csv+='Fecha Hora,Codigo,Marca,Categoria,Talla,Numero Taco,Tipo Planta,Color,Detalles,Cantidad,Precio Venta,Total,Precio Compra,Ganancia,Vendedor,Registrado Por,Pago,Fecha\n';
+  ventas.forEach(function(v){
+    csv+=[limpiarCSV(v.fechaHora),limpiarCSV(v.codigo),limpiarCSV(v.marca),limpiarCSV(v.categoria),limpiarCSV(v.talla),limpiarCSV(v.numeroTaco),limpiarCSV(v.tipoPlanta),limpiarCSV(v.color),limpiarCSV(v.detalles),v.cantidad||0,v.precioVenta||0,v.total||0,v.precioCompra||0,v.ganancia||0,limpiarCSV(v.vendedor),limpiarCSV(v.modificadoPor),limpiarCSV(v.pago),limpiarCSV(v.fechaCorta)].join(',')+'\n';
+  });
+  var totalVentas=ventas.reduce(function(a,v){return a+(v.total||0)},0);
+  var totalGanancia=ventas.reduce(function(a,v){return a+(v.ganancia||0)},0);
+  var totalPares=ventas.reduce(function(a,v){return a+(v.cantidad||0)},0);
+  csv+='\nRESUMEN,Total Ventas Bs.,'+totalVentas+',Total Pares,'+totalPares+',Total Ganancia Bs.,'+totalGanancia+'\n';
+  descargarArchivoCSV('DMALU-Ventas-'+new Date().toISOString().slice(0,10)+'.csv', csv);
+  alert('✅ Excel de VENTAS descargado.');
+}
+function descargarVentasPDF(){
+  if(ventas.length===0) return alert('Aún no hay ventas para descargar');
+  var totalVentas=ventas.reduce(function(a,v){return a+(v.total||0)},0);
+  var totalGanancia=ventas.reduce(function(a,v){return a+(v.ganancia||0)},0);
+  var totalPares=ventas.reduce(function(a,v){return a+(v.cantidad||0)},0);
+  var w=window.open('','_blank');
+  var h='<html><head><meta charset="UTF-8"><title>D\'MALU Ventas</title><style>body{font-family:system-ui;padding:16px} h1{color:#0F2A44;text-align:center} h2{background:#C9A86A;color:#111;padding:8px;border-radius:8px} table{width:100%;border-collapse:collapse;font-size:11px} th,td{border:1px solid #ccc;padding:5px;text-align:left} th{background:#0F2A44;color:#fff} .res{background:#FFF8E6;padding:10px;border-radius:10px;text-align:center;font-weight:800}</style></head><body>';
+  h+='<h1>D\'MALU - Reporte de Ventas</h1><p style="text-align:center">'+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'</p>';
+  h+='<div class="res">Total Ventas: '+totalVentas+' Bs. | Pares vendidos: '+totalPares+' | Ganancia total: '+totalGanancia+' Bs.</div>';
+  h+='<h2>💰 HISTORIAL DE VENTAS</h2><table><tr><th>Fecha</th><th>Código</th><th>Marca</th><th>Talla</th><th>Color</th><th>Cant.</th><th>Precio</th><th>Total</th><th>Ganancia</th><th>Vendedor</th><th>Pago</th></tr>';
+  ventas.forEach(function(v){ h+='<tr><td>'+(v.fechaHora||'')+'</td><td>'+(v.codigo||'')+'</td><td>'+(v.marca||'')+'</td><td>'+(v.talla||'')+'</td><td>'+(v.color||'')+'</td><td>'+(v.cantidad||0)+'</td><td>'+(v.precioVenta||0)+' Bs.</td><td>'+(v.total||0)+' Bs.</td><td>'+(v.ganancia||0)+' Bs.</td><td>'+(v.vendedor||'')+'</td><td>'+(v.pago||'')+'</td></tr>'; });
+  h+='</table><p style="text-align:center;margin-top:20px">--- Fin del reporte Ventas D\'MALU ---</p>';
+  h+='<script>window.onload=function(){window.print()}<\/script></body></html>';
+  w.document.write(h); w.document.close();
+}
+
 // --- TIEMPO REAL: ESCUCHAR CAMBIOS ---
 colInv.onSnapshot(function(snap){
   datos={};
