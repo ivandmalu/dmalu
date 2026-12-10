@@ -1,6 +1,11 @@
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open('dmalu-v1').then(c => c.addAll(['./','./index.html','./manifest.json','./logo.png'])));
+  self.skipWaiting();
+  e.waitUntil(caches.open('dmalu-v2').then(c => c.addAll(['./','./index.html','./manifest.json','./logo.png'])));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.map(k => { if(k !== 'dmalu-v2') return caches.delete(k); }))));
+  return self.clients.claim();
 });
 self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
