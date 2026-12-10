@@ -1,11 +1,12 @@
 {
-  "name": "D'MALU - Tienda",
+  "name": "D'MALU",
   "short_name": "D'MALU",
-  "description": "Tienda D'MALU en La Paz, Bolivia",
-  "start_url": "/",
+  "description": "D'MALU - Inventario - Calidad que pisa fuerte",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#0F2A44",
+  "theme_color": "#0F2A44",
   "orientation": "portrait",
   "icons": [
     {
