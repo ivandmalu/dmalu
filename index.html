@@ -23,6 +23,15 @@ button{width:100%;padding:13px;margin:4px 0;border-radius:10px;border:0;font-wei
 .btn-main{background:#0F2A44;color:#E8D48B} .btn-in{background:#1E7A34;color:#fff} .btn-out{background:#fff;color:#111;border:1px solid #999} .btn-del{background:#EEE;color:#555}
 .btn-venta{background:#C9A86A;color:#111} .btn-editar{background:#FFF8E6;color:#0F2A44;border:1px dashed #C9A86A}
 .btn-excel{background:#1E7A34;color:#fff} .btn-pdf{background:#D32F2F;color:#fff}
+/* REPORTES CHIQUITOS */
+.card-reporte{padding:10px !important}
+.titulo-reporte{font-size:13px !important;margin:0;text-align:center;color:#0F2A44}
+.sub-reporte{font-size:11px;text-align:center;color:#777;margin:3px 0 8px}
+.label-reporte{font-size:12px;font-weight:900;padding:6px;border-radius:8px;text-align:center;margin-top:8px}
+.label-inv{background:#0F2A44;color:#E8D48B}
+.label-ven{background:#C9A86A;color:#111}
+.fila-reporte{display:flex;gap:6px}
+.fila-reporte button{flex:1;padding:8px !important;font-size:12px !important;margin:2px 0 !important;border-radius:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .prod{background:#fff;border:1px solid #DDD;border-radius:16px;overflow:hidden}
 .prod img{width:100%;height:160px;object-fit:cover;background:#EEE}
@@ -85,18 +94,20 @@ label.foto-btn{display:block;background:#F8F8F8;padding:12px;border-radius:10px;
 
 <div class="header"><img src="logo.png" class="logo-header" alt="D'MALU"><p>Calidad que pisa fuerte • <span id="estado">0 productos</span> • <span class="nube">☁️ NUBE - TIEMPO REAL</span><br>👤 Usuario: <b id="usuarioActual" style="color:#E8D48B">-</b> • <span onclick="cerrarSesion()" style="text-decoration:underline;cursor:pointer">Cambiar usuario</span></p></div>
 
-<!-- NUEVO: 2 REPORTES SEPARADOS -->
-<div class="card" style="border:2px solid #0F2A44">
-<h3 style="margin:0;color:#0F2A44;text-align:center">📥 DESCARGAR REPORTES</h3>
-<p style="text-align:center;font-size:13px;color:#555;margin:6px 0">Cada reporte por separado</p>
-
-<div style="background:#0F2A44;color:#E8D48B;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:10px">📦 REPORTE DE INVENTARIO</div>
-<button class="btn-excel" onclick="descargarInventarioExcel()">📊 INVENTARIO - EXCEL</button>
-<button class="btn-pdf" onclick="descargarInventarioPDF()">📄 INVENTARIO - PDF / IMPRIMIR</button>
-
-<div style="background:#C9A86A;color:#111;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:12px">💰 REPORTE DE VENTAS</div>
-<button class="btn-excel" onclick="descargarVentasExcel()">📊 VENTAS - EXCEL</button>
-<button class="btn-pdf" onclick="descargarVentasPDF()">📄 VENTAS - PDF / IMPRIMIR</button>
+<!-- REPORTES CHIQUITOS - 2 SEPARADOS -->
+<div class="card card-reporte" style="border:1px solid #0F2A44">
+<h3 class="titulo-reporte">📥 DESCARGAR REPORTES</h3>
+<p class="sub-reporte">Cada reporte por separado</p>
+<div class="label-reporte label-inv">📦 INVENTARIO</div>
+<div class="fila-reporte">
+<button class="btn-excel" onclick="descargarInventarioExcel()">📊 Excel</button>
+<button class="btn-pdf" onclick="descargarInventarioPDF()">📄 PDF</button>
+</div>
+<div class="label-reporte label-ven">💰 VENTAS</div>
+<div class="fila-reporte">
+<button class="btn-excel" onclick="descargarVentasExcel()">📊 Excel</button>
+<button class="btn-pdf" onclick="descargarVentasPDF()">📄 PDF</button>
+</div>
 </div>
 
 <div class="tabs"><button id="tabInv" class="activo" onclick="cambiarTab('inv')">📦 INVENTARIO</button><button id="tabVen" onclick="cambiarTab('ven')">💰 VENTAS</button></div>
@@ -243,7 +254,28 @@ function cargarVendedores(){ document.getElementById('listaVendedores').innerHTM
 cargarPlantas(); cargarColores(); cargarVendedores();
 function guardarEnLista(lista, clave, valor, funcionCargar){ valor=(valor||'').trim(); if(!valor) return; if(lista.indexOf(valor)===-1){ lista.push(valor); guardarSeguro(clave, lista); funcionCargar(); } }
 function cambiarTab(t){ document.getElementById('seccionInv').style.display=t==='inv'?'block':'none'; document.getElementById('seccionVen').style.display=t==='ven'?'block':'none'; document.getElementById('tabInv').classList.toggle('activo',t==='inv'); document.getElementById('tabVen').classList.toggle('activo',t==='ven'); if(t==='ven'){ cargarProductosParaVenta(); mostrarVentas(); } }
-function leerFoto(e){ var f=e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ fotoBase64=r.result; }; r.readAsDataURL(f); }
+
+// --- ARREGLO FOTO: COMPRIME SOLA PARA QUE NO DE ERROR ---
+function leerFoto(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var canvas=document.createElement('canvas');
+      var max=800;
+      var w=img.width, h=img.height;
+      if(w>h){ if(w>max){ h=h*max/w; w=max; } } else { if(h>max){ w=w*max/h; h=max; } }
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      fotoBase64=canvas.toDataURL('image/jpeg',0.7);
+      alert('✅ Foto lista, ya está comprimida');
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+
 async function agregar(){
   var id=document.getElementById('codigo').value.trim().toUpperCase()||'PROD-'+Date.now().toString().slice(-5);
   guardarEnLista(plantasGuardadas,'dmalu_plantas',document.getElementById('tipoPlanta').value, cargarPlantas);
@@ -318,7 +350,7 @@ function mostrarVentas(){
   document.getElementById('listaVentas').innerHTML=html||'<p style="text-align:center">Aún no hay ventas</p>';
 }
 
-// --- NUEVO: 2 REPORTES SEPARADOS ---
+// --- REPORTES SEPARADOS ---
 function limpiarCSV(t){ if(t===null||t===undefined) return ''; t=String(t).replace(/"/g,'""').replace(/\n/g,' '); return '"'+t+'"'; }
 function descargarArchivoCSV(nombre, contenido){
   var blob=new Blob(['\uFEFF'+contenido],{type:'text/csv;charset=utf-8;'});
@@ -326,8 +358,6 @@ function descargarArchivoCSV(nombre, contenido){
   var a=document.createElement('a'); a.href=url; a.download=nombre;
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
-
-// --- REPORTE 1: SOLO INVENTARIO ---
 function descargarInventarioExcel(){
   if(Object.keys(datos).length===0) return alert('Aún no hay inventario para descargar');
   var csv='D\'MALU - REPORTE INVENTARIO - '+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'\n\n';
@@ -354,8 +384,6 @@ function descargarInventarioPDF(){
   h+='<script>window.onload=function(){window.print()}<\/script></body></html>';
   w.document.write(h); w.document.close();
 }
-
-// --- REPORTE 2: SOLO VENTAS ---
 function descargarVentasExcel(){
   if(ventas.length===0) return alert('Aún no hay ventas para descargar');
   var csv='D\'MALU - REPORTE VENTAS - '+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'\n\n';
