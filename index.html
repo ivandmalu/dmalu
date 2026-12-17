@@ -61,6 +61,9 @@ label.foto-btn{display:block;background:#F8F8F8;padding:12px;border-radius:10px;
 .grupo-marca{grid-column:1/-1;background:#E8D48B;color:#0F2A44;padding:9px 12px;border-radius:10px;font-weight:900;font-size:15px;margin-top:6px}
 .grupo-talla{grid-column:1/-1;background:#fff;color:#0F2A44;padding:8px 12px;border-radius:10px;font-weight:900;font-size:14px;margin-top:4px;border:2px solid #0F2A44}
 .nube{font-size:12px;color:#E8D48B}
+.foto-preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:none;margin-top:8px;border:1px solid #DDD}
+.foto-botones{display:flex;gap:8px}
+.foto-botones label{flex:1}
 </style>
 </head>
 <body>
@@ -115,7 +118,13 @@ label.foto-btn{display:block;background:#F8F8F8;padding:12px;border-radius:10px;
 <div class="card"><input id="buscador" placeholder="🔍 Buscar inventario..." oninput="mostrar()"></div>
 <div class="card">
 <h3 style="margin:0;color:#0F2A44">Nuevo Producto</h3>
-<label class="foto-btn">📸 AGREGAR FOTO<input type="file" accept="image/*" hidden onchange="leerFoto(event)"></label>
+<label>📸 FOTO DEL PRODUCTO</label>
+<div class="foto-botones">
+<label class="foto-btn">📸 SACAR FOTO<input type="file" accept="image/*" capture="environment" hidden onchange="leerFoto(event)"></label>
+<label class="foto-btn">🖼️ GALERÍA<input type="file" accept="image/*" hidden onchange="leerFoto(event)"></label>
+</div>
+<img id="previewFoto" class="foto-preview">
+<p style="font-size:12px;color:#777;margin:4px 0 0;text-align:center">Si te pide permiso, dale a Permitir cámara</p>
 <input id="codigo" placeholder="Código ej: BAL-DOBLEA-38">
 <label>Categoría</label><select id="categoria" onchange="cargarMarcas()"><option>BALERINA</option><option>TENIS DAMA</option><option>TACOS</option><option>BOTINES DAMA</option><option>ZAPATOS</option><option>BOTAS</option><option>CALZADOS VARON</option></select>
 <label>Marca</label><select id="marca"></select>
@@ -264,18 +273,20 @@ function leerFoto(e){
       canvas.width=w; canvas.height=h;
       canvas.getContext('2d').drawImage(img,0,0,w,h);
       fotoBase64=canvas.toDataURL('image/jpeg',0.7);
-      alert('✅ Foto lista, ya está comprimida');
+      var prev=document.getElementById('previewFoto');
+      if(prev){ prev.src=fotoBase64; prev.style.display='block'; }
     };
     img.src=r.result;
   };
   r.readAsDataURL(f);
+  e.target.value='';
 }
 async function agregar(){
   var id=document.getElementById('codigo').value.trim().toUpperCase()||'PROD-'+Date.now().toString().slice(-5);
   guardarEnLista(plantasGuardadas,'dmalu_plantas',document.getElementById('tipoPlanta').value, cargarPlantas);
   guardarEnLista(coloresGuardados,'dmalu_colores',document.getElementById('color').value, cargarColores);
   var obj={codigo:id,categoria:cat.value,marca:mar.value,numeroTaco:document.getElementById('numeroTaco').value,tipoPlanta:document.getElementById('tipoPlanta').value,talla:document.getElementById('talla').value,color:document.getElementById('color').value,detalles:document.getElementById('detalles').value,edicionesDetalles:0,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:+document.getElementById('cantidad').value||0,foto:fotoBase64,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
-  try{ await colInv.doc(id).set(obj); alert('Guardado en la nube por '+nombreUsuarioActual()+' - '+mar.value); fotoBase64=""; }catch(e){ alert('Error nube: '+e.message+' ¿Creaste Firestore en modo prueba?'); }
+  try{ await colInv.doc(id).set(obj); alert('Guardado en la nube por '+nombreUsuarioActual()+' - '+mar.value); fotoBase64=""; var prev=document.getElementById('previewFoto'); if(prev){ prev.src=''; prev.style.display='none'; } }catch(e){ alert('Error nube: '+e.message+' ¿Creaste Firestore en modo prueba?'); }
 }
 async function cambiar(id,d){
   var p=datos[id]; if(!p) return;
