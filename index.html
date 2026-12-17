@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>D'MALU</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0F2A44">
@@ -14,7 +14,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui} body{margin:0;background:#F2F3F5;color:#111;padding:10px;padding-bottom:80px}
+*{box-sizing:border-box;font-family:system-ui}
+html{overscroll-behavior:none;height:100%}
+body{margin:0;background:#F2F3F5;color:#111;padding:10px;padding-bottom:80px;overscroll-behavior:none;overscroll-behavior-y:none;touch-action:pan-y;position:relative}
 .header{background:#0F2A44;border-radius:16px;padding:12px;text-align:center}
 .header h1{margin:0;color:#E8D48B;font-size:24px} .header p{color:#fff;font-weight:600;font-size:13px;margin:6px 0 0}
 .card{background:#fff;border:1px solid #DDD;border-radius:14px;padding:12px;margin-top:10px}
@@ -34,7 +36,6 @@ button{width:100%;padding:11px;margin:3px 0;border-radius:9px;border:0;font-weig
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid-form .full{grid-column:1/-1}
-/* --- MOSAICO COMPACTO --- */
 .prod{background:#fff;border:1px solid #DDD;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .prod img{width:100%;height:115px;object-fit:cover;background:#EEE}
 .prod .info{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -48,7 +49,6 @@ button{width:100%;padding:11px;margin:3px 0;border-radius:9px;border:0;font-weig
 .btn-mini{padding:7px 4px !important;font-size:12px !important;margin:2px 0 !important;border-radius:8px}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .btn-row .full-btn{grid-column:1/-1}
-/* --- VISTA LISTA --- */
 #lista.modo-lista{grid-template-columns:1fr !important}
 #lista.modo-lista .prod{flex-direction:row}
 #lista.modo-lista .prod img{width:90px;height:90px;flex-shrink:0;border-radius:10px;margin:8px 0 8px 8px}
@@ -62,7 +62,7 @@ label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;
 .tabs{display:flex;gap:8px;margin-top:10px} .tabs button{flex:1;background:#fff;color:#0F2A44;border:2px solid #0F2A44;padding:12px;font-size:15px} .tabs button.activo{background:#0F2A44;color:#E8D48B}
 .resumen{background:#0F2A44;color:#fff;border-radius:14px;padding:12px;text-align:center} .resumen b{color:#E8D48B}
 .titulo-seccion{background:#0F2A44;color:#E8D48B;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-top:10px;font-size:14px}
-#pantallaLogin{position:fixed;inset:0;background:#0F2A44;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+#pantallaLogin{position:fixed;inset:0;background:#0F2A44;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:none}
 .login-box{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center}
 .login-box h1{color:#0F2A44;margin:0;font-size:28px} .login-box p{color:#555}
 .btn-usuario{background:#F2F3F5;color:#0F2A44;border:2px solid #0F2A44;margin:6px 0}
@@ -223,6 +223,10 @@ function cambiarTabLogin(tipo){
   if(tipo==='login') mostrarElegir();
 }
 function mostrarLogin(){
+  if(usuarioActual){
+    document.getElementById('pantallaLogin').style.display='none';
+    return;
+  }
   document.getElementById('pantallaLogin').style.display='flex';
   if(usuarios.length===0){ cambiarTabLogin('registro'); }
   else { cambiarTabLogin('login'); }
@@ -267,12 +271,17 @@ async function registrarUsuario(){
 }
 function entrarComo(idx){
   usuarioActual=usuarios[idx];
+  try{ localStorage.setItem('dmalu_sesion', JSON.stringify(usuarioActual)); }catch(e){}
   document.getElementById('usuarioActual').innerHTML=usuarioActual.nombre;
   document.getElementById('pantallaLogin').style.display='none';
   document.getElementById('ventaVendedor').value=usuarioActual.nombre;
   document.getElementById('ventaVendedorModal').value=usuarioActual.nombre;
 }
-function cerrarSesion(){ mostrarLogin(); }
+function cerrarSesion(){
+  usuarioActual=null;
+  try{ localStorage.removeItem('dmalu_sesion'); }catch(e){}
+  mostrarLogin();
+}
 var marcas={"BALERINA":["DOBLE A","VIASCAR"],"TENIS DAMA":["EURO","VIAS","PAVIRT","BRATTAR","DIMARS"],"TACOS":["DANIELA","YULIANA","TERRAMODA","MARLIZ","TRICKS","CALZA PERU"],"BOTINES DAMA":["KROATA","MAXATI","JHOSARY","D'ANGELES","EURO","ANTONELLA","ASTOP","POOL","JHORALYS"],"ZAPATOS":["GABYS","D' MAJOR","DUSANTOS","MORENA","YOLY","JHAMILSON","EDDY","QUIMPER","MOROTY","RAFAELLA","RAGUZZA","COQUETA"],"BOTAS":["JHORALYS","JHOSARY"],"CALZADOS VARON":["SIRWAY","FEDERLAND","EURO","VIAS","DIMARS","RIP JACK","NEXFORD","D'MAURUS","TOMMY'S","DNEECOSS","SANTA CRUZ"]};
 var datos={};
 var ventas=[];
@@ -469,6 +478,16 @@ colUsuarios.onSnapshot(function(snap){
   snap.forEach(function(doc){ var d=doc.data(); d._id=doc.id; usuarios.push(d); });
   mostrarLogin();
 });
+try{
+  var sesionGuardada = JSON.parse(localStorage.getItem('dmalu_sesion')||'null');
+  if(sesionGuardada && sesionGuardada.nombre){
+    usuarioActual = sesionGuardada;
+    document.getElementById('usuarioActual').innerHTML = usuarioActual.nombre;
+    document.getElementById('pantallaLogin').style.display = 'none';
+    document.getElementById('ventaVendedor').value = usuarioActual.nombre;
+    document.getElementById('ventaVendedorModal').value = usuarioActual.nombre;
+  }
+}catch(e){}
 mostrar(); mostrarVentas(); mostrarLogin();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
