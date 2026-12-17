@@ -14,12 +14,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui} body{margin:0;background:#F2F3F5;color:#111;padding:12px;padding-bottom:80px}
-.header{background:#0F2A44;border-radius:18px;padding:16px;text-align:center}
-.header h1{margin:0;color:#E8D48B;font-size:26px} .header p{color:#fff;font-weight:600;font-size:14px;margin:6px 0 0}
-.card{background:#fff;border:1px solid #DDD;border-radius:16px;padding:14px;margin-top:12px}
-input,select,textarea{width:100%;padding:13px;margin:5px 0;border-radius:10px;border:1px solid #BBB;background:#fff;color:#111;font-size:16px;font-weight:500}
-button{width:100%;padding:13px;margin:4px 0;border-radius:10px;border:0;font-weight:800;font-size:16px;cursor:pointer}
+*{box-sizing:border-box;font-family:system-ui} body{margin:0;background:#F2F3F5;color:#111;padding:10px;padding-bottom:80px}
+.header{background:#0F2A44;border-radius:16px;padding:12px;text-align:center}
+.header h1{margin:0;color:#E8D48B;font-size:24px} .header p{color:#fff;font-weight:600;font-size:13px;margin:6px 0 0}
+.card{background:#fff;border:1px solid #DDD;border-radius:14px;padding:12px;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;margin:4px 0;border-radius:9px;border:1px solid #BBB;background:#fff;color:#111;font-size:15px;font-weight:500}
+button{width:100%;padding:11px;margin:3px 0;border-radius:9px;border:0;font-weight:800;font-size:15px;cursor:pointer}
 .btn-main{background:#0F2A44;color:#E8D48B} .btn-in{background:#1E7A34;color:#fff} .btn-out{background:#fff;color:#111;border:1px solid #999} .btn-del{background:#EEE;color:#555}
 .btn-venta{background:#C9A86A;color:#111} .btn-editar{background:#FFF8E6;color:#0F2A44;border:1px dashed #C9A86A}
 .btn-excel{background:#1E7A34;color:#fff} .btn-pdf{background:#D32F2F;color:#fff}
@@ -31,39 +31,56 @@ button{width:100%;padding:13px;margin:4px 0;border-radius:10px;border:0;font-wei
 .label-ven{background:#C9A86A;color:#111}
 .fila-reporte{display:flex;gap:6px}
 .fila-reporte button{flex:1;padding:8px !important;font-size:12px !important;margin:2px 0 !important;border-radius:8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.prod{background:#fff;border:1px solid #DDD;border-radius:16px;overflow:hidden}
-.prod img{width:100%;height:160px;object-fit:cover;background:#EEE}
-.prod .info{padding:12px} .stock{font-size:20px;font-weight:900;color:#0F2A44}
-.badge{background:#0F2A44;color:#E8D48B;padding:5px 10px;border-radius:20px;font-size:12px}
-label{font-size:14px;font-weight:800;color:#0F2A44;margin-top:8px;display:block}
-label.foto-btn{display:block;background:#F8F8F8;padding:12px;border-radius:10px;text-align:center;border:1px dashed #0F2A44;color:#0F2A44}
-.venta-item{background:#fff;border-left:5px solid #C9A86A;padding:12px;border-radius:12px;margin-top:8px;font-size:15px;border:1px solid #DDD}
-.fecha-venta{background:#0F2A44;color:#E8D48B;padding:5px 10px;border-radius:20px;font-weight:800;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-form .full{grid-column:1/-1}
+/* --- MOSAICO COMPACTO --- */
+.prod{background:#fff;border:1px solid #DDD;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.prod img{width:100%;height:115px;object-fit:cover;background:#EEE}
+.prod .info{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}
+.prod .info b{font-size:13px;line-height:1.2}
+.prod .info small{font-size:11px;color:#666}
+.stock{font-size:14px;font-weight:900;color:#0F2A44}
+.badge{background:#0F2A44;color:#E8D48B;padding:3px 7px;border-radius:20px;font-size:10px;display:inline-block}
+.espec{background:#F8F9FA;border:1px solid #EEE;border-radius:8px;padding:6px;font-size:11px;line-height:1.4;margin:2px 0}
+.detalles-box{background:#F8F3E6;border-radius:8px;padding:6px;font-size:11px;border:1px solid #E8D48B}
+.cambio-por{background:#FFF8E6;border:1px solid #E8D48B;border-radius:7px;padding:6px;font-size:11px;color:#111;line-height:1.3}
+.btn-mini{padding:7px 4px !important;font-size:12px !important;margin:2px 0 !important;border-radius:8px}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.btn-row .full-btn{grid-column:1/-1}
+/* --- VISTA LISTA --- */
+#lista.modo-lista{grid-template-columns:1fr !important}
+#lista.modo-lista .prod{flex-direction:row}
+#lista.modo-lista .prod img{width:90px;height:90px;flex-shrink:0;border-radius:10px;margin:8px 0 8px 8px}
+#lista.modo-lista .prod .info{padding:8px 8px 8px 4px}
+label{font-size:13px;font-weight:800;color:#0F2A44;margin-top:6px;display:block}
+label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;text-align:center;border:1px dashed #0F2A44;color:#0F2A44}
+.venta-item{background:#fff;border-left:5px solid #C9A86A;padding:10px;border-radius:12px;margin-top:8px;font-size:13px;border:1px solid #DDD}
+.fecha-venta{background:#0F2A44;color:#E8D48B;padding:4px 8px;border-radius:20px;font-weight:800;font-size:12px}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
 .modal .box{background:#fff;border:2px solid #0F2A44;border-radius:18px;padding:16px;width:100%;max-width:400px;color:#111}
-.tabs{display:flex;gap:8px;margin-top:12px} .tabs button{flex:1;background:#fff;color:#0F2A44;border:2px solid #0F2A44;padding:14px;font-size:16px} .tabs button.activo{background:#0F2A44;color:#E8D48B}
-.resumen{background:#0F2A44;color:#fff;border-radius:16px;padding:14px;text-align:center} .resumen b{color:#E8D48B}
-.detalles-box{background:#F8F3E6;border-radius:10px;padding:10px;margin:6px 0;font-size:14px;border:1px solid #E8D48B}
-.espec{background:#F8F9FA;border:1px solid #DDD;border-radius:10px;padding:10px;font-size:14px;margin:6px 0}
-.titulo-seccion{background:#0F2A44;color:#E8D48B;padding:11px;border-radius:12px;text-align:center;font-weight:800;margin-top:12px}
+.tabs{display:flex;gap:8px;margin-top:10px} .tabs button{flex:1;background:#fff;color:#0F2A44;border:2px solid #0F2A44;padding:12px;font-size:15px} .tabs button.activo{background:#0F2A44;color:#E8D48B}
+.resumen{background:#0F2A44;color:#fff;border-radius:14px;padding:12px;text-align:center} .resumen b{color:#E8D48B}
+.titulo-seccion{background:#0F2A44;color:#E8D48B;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-top:10px;font-size:14px}
 #pantallaLogin{position:fixed;inset:0;background:#0F2A44;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
 .login-box{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center}
 .login-box h1{color:#0F2A44;margin:0;font-size:28px} .login-box p{color:#555}
 .btn-usuario{background:#F2F3F5;color:#0F2A44;border:2px solid #0F2A44;margin:6px 0}
 .codigo-input{font-size:28px;text-align:center;letter-spacing:10px;font-weight:900}
 .login-tabs{display:flex;gap:8px;margin:12px 0} .login-tabs button{flex:1;padding:12px} .login-tabs button.activo{background:#0F2A44;color:#E8D48B} .login-tabs button.inactivo{background:#EEE;color:#555}
-.cambio-por{background:#FFF8E6;border:1px solid #E8D48B;border-radius:8px;padding:8px;font-size:13px;margin-top:8px;color:#111}
-.cambio-por b{color:#0F2A44}
 .logo-login{width:100%;max-width:260px;border-radius:14px;display:block;margin:0 auto 10px;background:#000}
-.logo-header{width:100%;max-width:220px;border-radius:12px;display:block;margin:0 auto 8px;background:#000}
-.grupo-cat{grid-column:1/-1;background:#0F2A44;color:#E8D48B;padding:12px;border-radius:12px;font-weight:900;font-size:17px;margin-top:10px}
-.grupo-marca{grid-column:1/-1;background:#E8D48B;color:#0F2A44;padding:9px 12px;border-radius:10px;font-weight:900;font-size:15px;margin-top:6px}
-.grupo-talla{grid-column:1/-1;background:#fff;color:#0F2A44;padding:8px 12px;border-radius:10px;font-weight:900;font-size:14px;margin-top:4px;border:2px solid #0F2A44}
-.nube{font-size:12px;color:#E8D48B}
-.foto-preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:none;margin-top:8px;border:1px solid #DDD}
+.logo-header{width:100%;max-width:200px;border-radius:12px;display:block;margin:0 auto 6px;background:#000}
+.grupo-cat{grid-column:1/-1;background:#0F2A44;color:#E8D48B;padding:9px 12px;border-radius:10px;font-weight:900;font-size:14px;margin-top:8px}
+.grupo-marca{grid-column:1/-1;background:#E8D48B;color:#0F2A44;padding:7px 12px;border-radius:9px;font-weight:900;font-size:13px;margin-top:4px}
+.grupo-talla{grid-column:1/-1;background:#fff;color:#0F2A44;padding:6px 12px;border-radius:9px;font-weight:900;font-size:12px;margin-top:3px;border:2px solid #0F2A44}
+.nube{font-size:11px;color:#E8D48B}
+.foto-preview{width:100%;max-height:160px;object-fit:cover;border-radius:12px;display:none;margin-top:8px;border:1px solid #DDD}
 .foto-botones{display:flex;gap:8px}
 .foto-botones label{flex:1}
+.vista-btns{display:flex;gap:8px;margin-top:10px}
+.vista-btns button{flex:1;padding:9px;font-size:13px;background:#fff;color:#0F2A44;border:2px solid #0F2A44}
+.vista-btns button.activo{background:#0F2A44;color:#E8D48B}
+.ver-mas{font-size:11px;color:#0F2A44;text-decoration:underline;cursor:pointer;text-align:center}
 </style>
 </head>
 <body>
@@ -117,27 +134,33 @@ label.foto-btn{display:block;background:#F8F8F8;padding:12px;border-radius:10px;
 <div class="titulo-seccion">📦 REGISTRO DE INVENTARIO</div>
 <div class="card"><input id="buscador" placeholder="🔍 Buscar inventario..." oninput="mostrar()"></div>
 <div class="card">
-<h3 style="margin:0;color:#0F2A44">Nuevo Producto</h3>
-<label>📸 FOTO DEL PRODUCTO</label>
+<h3 style="margin:0;color:#0F2A44;font-size:16px">Nuevo Producto</h3>
+<label>📸 FOTO</label>
 <div class="foto-botones">
-<label class="foto-btn">📸 SACAR FOTO<input type="file" accept="image/*" capture="environment" hidden onchange="leerFoto(event)"></label>
+<label class="foto-btn">📸 CÁMARA<input type="file" accept="image/*" capture="environment" hidden onchange="leerFoto(event)"></label>
 <label class="foto-btn">🖼️ GALERÍA<input type="file" accept="image/*" hidden onchange="leerFoto(event)"></label>
 </div>
 <img id="previewFoto" class="foto-preview">
-<p style="font-size:12px;color:#777;margin:4px 0 0;text-align:center">Si te pide permiso, dale a Permitir cámara</p>
-<input id="codigo" placeholder="Código ej: BAL-DOBLEA-38">
-<label>Categoría</label><select id="categoria" onchange="cargarMarcas()"><option>BALERINA</option><option>TENIS DAMA</option><option>TACOS</option><option>BOTINES DAMA</option><option>ZAPATOS</option><option>BOTAS</option><option>CALZADOS VARON</option></select>
-<label>Marca</label><select id="marca"></select>
-<label>👠 NÚMERO DE TACO</label><select id="numeroTaco"><option>Sin taco</option><option>Taco 3</option><option>Taco 5</option><option>Taco 7</option><option>Taco 9</option><option>Taco 11</option><option>Taco 12</option><option>Taco 15</option></select>
-<label>🦶 TIPO DE PLANTA - Escribe, se guarda solo</label><input id="tipoPlanta" list="listaPlantas" placeholder="Ej: Plataforma..."><datalist id="listaPlantas"></datalist>
-<label>📏 NÚMERO DE TALLA</label><select id="talla"><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option selected>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
-<label>🎨 COLOR - Escribe, se guarda solo</label><input id="color" list="listaColores" placeholder="Ej: Negro, Nude..."><datalist id="listaColores"></datalist>
-<label>📝 DETALLES</label><textarea id="detalles" placeholder="Ej: Proveedor El Alto..."></textarea>
-<div class="grid"><input id="precioC" type="number" placeholder="Compra Bs."><input id="precioV" type="number" placeholder="Venta Bs."></div>
-<label>📦 CANTIDAD DE PARES REGISTRADOS</label><select id="cantidad"></select>
+<div class="grid-form">
+<div class="full"><input id="codigo" placeholder="Código ej: BAL-DOBLEA-38"></div>
+<div><label>Categoría</label><select id="categoria" onchange="cargarMarcas()"><option>BALERINA</option><option>TENIS DAMA</option><option>TACOS</option><option>BOTINES DAMA</option><option>ZAPATOS</option><option>BOTAS</option><option>CALZADOS VARON</option></select></div>
+<div><label>Marca</label><select id="marca"></select></div>
+<div><label>👠 TACO</label><select id="numeroTaco"><option>Sin taco</option><option>Taco 3</option><option>Taco 5</option><option>Taco 7</option><option>Taco 9</option><option>Taco 11</option><option>Taco 12</option><option>Taco 15</option></select></div>
+<div><label>📏 TALLA</label><select id="talla"><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option selected>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+<div class="full"><label>🦶 PLANTA</label><input id="tipoPlanta" list="listaPlantas" placeholder="Ej: Plataforma..."><datalist id="listaPlantas"></datalist></div>
+<div class="full"><label>🎨 COLOR</label><input id="color" list="listaColores" placeholder="Ej: Negro, Nude..."><datalist id="listaColores"></datalist></div>
+<div class="full"><label>📝 DETALLES</label><textarea id="detalles" placeholder="Ej: Proveedor El Alto..." rows="2"></textarea></div>
+<div><input id="precioC" type="number" placeholder="Compra Bs."></div>
+<div><input id="precioV" type="number" placeholder="Venta Bs."></div>
+<div class="full"><label>📦 CANTIDAD</label><select id="cantidad"></select></div>
+</div>
 <button class="btn-main" onclick="agregar()">💾 GUARDAR EN LA NUBE</button>
 </div>
 <div class="titulo-seccion">📦 MI STOCK ACTUAL - EN VIVO</div>
+<div class="vista-btns">
+<button id="btnMosaico" class="activo" onclick="cambiarVista('mosaico')">▦ MOSAICO</button>
+<button id="btnLista" onclick="cambiarVista('lista')">☰ LISTA</button>
+</div>
 <div id="lista" class="grid"></div>
 </div>
 
@@ -184,6 +207,14 @@ function nombreUsuarioActual(){ return usuarioActual ? usuarioActual.nombre : 'S
 var usuarios=[];
 var usuarioActual=null;
 var usuarioAEntrar=null;
+var vistaActual='mosaico';
+function cambiarVista(v){
+  vistaActual=v;
+  document.getElementById('lista').classList.toggle('modo-lista', v==='lista');
+  document.getElementById('btnMosaico').classList.toggle('activo', v==='mosaico');
+  document.getElementById('btnLista').classList.toggle('activo', v==='lista');
+  mostrar();
+}
 function cambiarTabLogin(tipo){
   document.getElementById('loginRegistro').style.display = tipo==='registro' ? 'block' : 'none';
   document.getElementById('loginElegir').style.display = tipo==='login' ? 'block' : 'none';
@@ -323,6 +354,10 @@ function actualizarPrecioVenta(){ var id=document.getElementById('ventaProducto'
 document.getElementById('ventaPrecioDirecto').addEventListener('input', actualizarPrecioVenta);
 document.getElementById('ventaCantDirecto').addEventListener('change', actualizarPrecioVenta);
 async function confirmarVentaDirecta(){ var id=document.getElementById('ventaProducto').value; if(!id) return alert('Elige un producto'); var precio=+document.getElementById('ventaPrecioDirecto').value||0; var cant=+document.getElementById('ventaCantDirecto').value||0; if(await hacerVenta(id, precio, cant, document.getElementById('ventaVendedor').value, document.getElementById('ventaPagoDirecto').value)){ alert('Venta registrada por '+nombreUsuarioActual()); cargarProductosParaVenta(); } }
+function toggleDetalle(id){
+  var el=document.getElementById('det-'+id);
+  if(el) el.style.display = el.style.display==='none' ? 'block' : 'none';
+}
 function mostrar(){
   document.getElementById('estado').innerHTML=Object.keys(datos).length+' productos';
   var q=document.getElementById('buscador').value.toLowerCase(); var html='';
@@ -342,7 +377,10 @@ function mostrar(){
     if(p.marca!==marcaActual){ marcaActual=p.marca; tallaActual=''; html+='<div class="grupo-marca">👟 '+marcaActual+'</div>'; }
     if(String(p.talla)!==tallaActual){ tallaActual=String(p.talla); html+='<div class="grupo-talla">📏 Talla '+tallaActual+'</div>'; }
     var id=p.codigo; var img=p.foto||'https://via.placeholder.com/400x300?text=DMALU'; var usadas=p.edicionesDetalles||0;
-    html+='<div class="prod"><img src="'+img+'"><div class="info"><span class="badge">'+p.categoria+'</span><br><b>'+p.marca+'</b><br><small>'+p.codigo+'</small><div class="espec">📏 Talla: <b>'+p.talla+'</b><br>👠 Taco: <b>'+p.numeroTaco+'</b><br>🦶 Planta: <b>'+p.tipoPlanta+'</b><br>🎨 Color: '+p.color+'</div><div class="detalles-box">📝 '+(p.detalles||'Sin detalles')+'<br><small>Ediciones: '+usadas+'/2</small></div>Venta: <b>'+p.pv+' Bs.</b><br><span class="stock">Stock: '+p.cant+' pares</span><div class="cambio-por">👤 Registrado por: <b>'+(p.registradoPor||'-')+'</b><br>🔄 Último cambio: <b>'+(p.ultimoCambioAccion||'-')+'</b><br>Por: <b>'+(p.ultimoCambioPor||'-')+'</b><br><small>'+(p.ultimoCambioFecha||'')+'</small></div><button class="btn-venta" onclick="abrirVenta(\''+id+'\')">💰 VENDER</button><button class="btn-editar" onclick="abrirEditar(\''+id+'\')">✏️ Editar Detalles ('+(2-usadas)+' left)</button><button class="btn-in" onclick="cambiar(\''+id+'\',1)">+ ENTRADA</button><button class="btn-out" onclick="cambiar(\''+id+'\',-1)">- SALIDA</button></div></div>';
+    html+='<div class="prod"><img src="'+img+'"><div class="info"><span><span class="badge">'+p.categoria+'</span></span><b>'+p.marca+' - T'+p.talla+'</b><small>'+p.codigo+' • '+p.color+'</small><div class="espec">👠 '+p.numeroTaco+' • 🦶 '+(p.tipoPlanta||'-')+'</div><div>Venta: <b>'+p.pv+' Bs.</b> • <span class="stock">Stock: '+p.cant+'</span></div>';
+    html+='<div class="ver-mas" onclick="toggleDetalle(\''+id+'\')">Ver detalles / quién lo registró ▼</div>';
+    html+='<div id="det-'+id+'" style="display:none"><div class="detalles-box">📝 '+(p.detalles||'Sin detalles')+'<br><small>Ediciones: '+usadas+'/2</small></div><div class="cambio-por">👤 Por: <b>'+(p.registradoPor||'-')+'</b><br>🔄 '+(p.ultimoCambioAccion||'-')+' por <b>'+(p.ultimoCambioPor||'-')+'</b><br><small>'+(p.ultimoCambioFecha||'')+'</small></div></div>';
+    html+='<div class="btn-row"><button class="btn-venta btn-mini full-btn" onclick="abrirVenta(\''+id+'\')">💰 VENDER</button><button class="btn-editar btn-mini" onclick="abrirEditar(\''+id+'\')">✏️ Editar</button><button class="btn-in btn-mini" onclick="cambiar(\''+id+'\',1)">+ ENTRADA</button><button class="btn-out btn-mini" onclick="cambiar(\''+id+'\',-1)">- SALIDA</button></div></div></div>';
   });
   document.getElementById('lista').innerHTML=html||'<p style="grid-column:1/3;text-align:center">Sin productos todavía - Conectado a la nube ☁️</p>';
 }
