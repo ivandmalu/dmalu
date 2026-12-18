@@ -26,7 +26,6 @@ button{width:100%;padding:11px;margin:3px 0;border-radius:9px;border:0;font-weig
 .btn-venta{background:#C9A86A;color:#111} .btn-editar{background:#FFF8E6;color:#0F2A44;border:1px dashed #C9A86A}
 .btn-excel{background:#1E7A34;color:#fff} .btn-pdf{background:#D32F2F;color:#fff}
 .card-reporte{padding:10px !important}
-.titulo-reporte{font-size:13px !important;margin:0;text-align:center;color:#0F2A44}
 .sub-reporte{font-size:11px;text-align:center;color:#777;margin:3px 0 8px}
 .label-reporte{font-size:12px;font-weight:900;padding:6px;border-radius:8px;text-align:center;margin-top:8px}
 .label-inv{background:#0F2A44;color:#E8D48B}
@@ -191,34 +190,23 @@ label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;
 <img id="previewFoto" class="foto-preview">
 <p style="font-size:11px;color:#666;text-align:center;margin:2px 0">Si ya existe foto de ese modelo, se copia sola aunque no subas foto.</p>
 <div class="grid-form">
-<div class="full"><input id="codigo" placeholder="Código ej: BAL-DOBLEA-38"></div>
-<div><label>Categoría</label><select id="categoria" onchange="cargarMarcas()"><option>BALERINA</option><option>TENIS DAMA</option><option>TACOS</option><option>BOTINES DAMA</option><option>ZAPATOS</option><option>BOTAS</option><option>CALZADOS VARON</option></select></div>
-<div><label>Marca</label><select id="marca"></select></div>
-<div><label>👠 TACO</label><select id="numeroTaco"><option>Sin taco</option><option>Taco 3</option><option>Taco 5</option><option>Taco 7</option><option>Taco 9</option><option>Taco 11</option><option>Taco 12</option><option>Taco 15</option></select></div>
-<div><label>📏 TALLA</label><select id="talla"><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option selected>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
-<div class="full"><label>🦶 PLANTA</label><input id="tipoPlanta" list="listaPlantas" placeholder="Ej: Plataforma..."><datalist id="listaPlantas"></datalist></div>
-<div class="full"><label>🎨 COLOR</label><input id="color" list="listaColores" placeholder="Ej: Negro, Nude..."><datalist id="listaColores"></datalist></div>
+<div class="full"><label>👟 MARCA</label><input id="marca" list="listaMarcas" placeholder="Ej: DOBLE A o escribe una nueva"><datalist id="listaMarcas"></datalist></div>
+<div class="full"><label>📦 MODELO</label><input id="modelo" list="listaModelos" placeholder="Ej: BAL-DOBLEA o escribe uno nuevo"><datalist id="listaModelos"></datalist></div>
+<div><label>📏 TALLA</label><input id="talla" list="listaTallas" placeholder="Ej: 38"><datalist id="listaTallas"></datalist></div>
+<div><label>🎨 COLOR</label><input id="color" list="listaColores" placeholder="Ej: Negro"><datalist id="listaColores"></datalist></div>
+<div><label>👠 TACO</label><input id="numeroTaco" list="listaTacos" placeholder="Ej: Taco 7"><datalist id="listaTacos"></datalist></div>
+<div><label>🦶 PLANTA</label><input id="tipoPlanta" list="listaPlantas" placeholder="Ej: Plataforma"><datalist id="listaPlantas"></datalist></div>
 <div class="full"><label>📝 DETALLES</label><textarea id="detalles" placeholder="Ej: Proveedor El Alto..." rows="2"></textarea></div>
 <div><input id="precioC" type="number" placeholder="Compra Bs."></div>
 <div><input id="precioV" type="number" placeholder="Venta Bs."></div>
 <div class="full"><label>📦 CANTIDAD</label><select id="cantidad"></select></div>
 </div>
+<p style="font-size:11px;color:#1E7A34;text-align:center">💡 Si escribes algo nuevo, se guarda en la nube y ya queda para elegir después.</p>
 <button class="btn-main" onclick="agregar()">💾 GUARDAR EN LA NUBE</button>
 <button class="btn-venta" onclick="agregarVariantes()">⚡ REGISTRAR TODAS LAS TALLAS / COLORES DE ESTE MODELO</button>
 <p style="font-size:11px;color:#666;text-align:center;margin:2px 0">Usa la misma foto, mismo modelo, solo cambia talla y color.<br>Escribe tallas separadas por coma: 36,37,38,39</p>
 <input id="tallasVariantes" placeholder="Tallas: Ej: 36,37,38,39">
 <input id="coloresVariantes" placeholder="Colores: Ej: Negro,Nude,Café">
-</div>
-
-<div class="card" style="border:2px solid #1E7A34">
-<h3 style="margin:0;color:#1E7A34;text-align:center">📦 NUEVO INGRESO / REPONER STOCK</h3>
-<p style="text-align:center;font-size:12px;color:#666;margin:4px 0">Elige el calzado que ya está guardado y solo suma cuántos llegaron</p>
-<label>Elige el calzado que llegó:</label>
-<select id="reponerProducto" onchange="mostrarStockActual()"></select>
-<p id="stockActualTexto" style="text-align:center;font-weight:800;color:#0F2A44">Stock actual: -</p>
-<label>¿Cuántos pares llegaron?</label>
-<select id="reponerCant"></select>
-<button class="btn-in" onclick="reponerStock()">➕ SUMAR AL STOCK</button>
 </div>
 
 <div class="titulo-seccion">📦 MI STOCK ACTUAL - EN VIVO</div>
@@ -281,6 +269,7 @@ const db = firebase.firestore();
 const colInv = db.collection("inventario");
 const colVentas = db.collection("ventas");
 const colUsuarios = db.collection("usuarios");
+const colCatalogos = db.collection("catalogos");
 function leerSeguro(clave, defecto){ try{ var v=localStorage.getItem(clave); return v ? JSON.parse(v) : defecto; }catch(e){ return defecto; } }
 function guardarSeguro(clave, valor){ try{ localStorage.setItem(clave, JSON.stringify(valor)); }catch(e){} }
 function fechaAhora(){ var a=new Date(); return a.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+a.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:true}); }
@@ -289,6 +278,26 @@ var usuarios=leerSeguro('dmalu_usuarios_cache',[]);
 var usuarioActual=null;
 var usuarioAEntrar=null;
 var vistaActual='mosaico';
+var catalogos={marcas:["DOBLE A","VIASCAR","EURO","VIAS","PAVIRT","BRATTAR","DIMARS","DANIELA","YULIANA","TERRAMODA","MARLIZ","TRICKS","CALZA PERU","KROATA","MAXATI","JHOSARY","D'ANGELES","ANTONELLA","ASTOP","POOL","JHORALYS","GABYS","D' MAJOR","DUSANTOS","MORENA","YOLY","JHAMILSON","EDDY","QUIMPER","MOROTY","RAFAELLA","RAGUZZA","COQUETA","SIRWAY","FEDERLAND","RIP JACK","NEXFORD","D'MAURUS","TOMMY'S","DNEECOSS","SANTA CRUZ"],modelos:["BAL-DOBLEA"],tallas:["32","33","34","35","36","37","38","39","40","41","42","43","44"],colores:["Negro","Blanco","Nude","Café","Rojo","Rosado","Beige","Azul","Gris"],tacos:["Sin taco","Taco 3","Taco 5","Taco 7","Taco 9","Taco 11","Taco 12","Taco 15"],plantas:["Sin planta / Normal","Plataforma","Planta Baja","Planta Alta","Cuña","Plataforma Alta","Plana / Flat","Planta de Goma","Planta de Suela"]};
+function cargarCatalogosUI(){
+  document.getElementById('listaMarcas').innerHTML=(catalogos.marcas||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+  document.getElementById('listaModelos').innerHTML=(catalogos.modelos||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+  document.getElementById('listaTallas').innerHTML=(catalogos.tallas||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+  document.getElementById('listaColores').innerHTML=(catalogos.colores||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+  document.getElementById('listaTacos').innerHTML=(catalogos.tacos||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+  document.getElementById('listaPlantas').innerHTML=(catalogos.plantas||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+}
+async function guardarEnCatalogo(tipo, valor){
+  valor=(valor||'').trim(); if(!valor) return;
+  var lista=catalogos[tipo]||[];
+  if(lista.indexOf(valor)!==-1) return;
+  try{ await colCatalogos.doc(tipo).set({valores:firebase.firestore.FieldValue.arrayUnion(valor)},{merge:true}); }catch(e){}
+}
+colCatalogos.onSnapshot(function(snap){
+  snap.forEach(function(doc){ catalogos[doc.id]=doc.data().valores||[]; });
+  cargarCatalogosUI();
+});
+cargarCatalogosUI();
 function cambiarVista(v){
   vistaActual=v;
   document.getElementById('lista').classList.toggle('modo-lista', v==='lista');
@@ -419,24 +428,16 @@ async function entrarConHuella(auto){
     if(asercion){ entrarComo(usuarioAEntrar); }
   }catch(e){ if(!auto) alert('Huella cancelada o no reconocida.\nUsa tu PIN para entrar.'); else mostrarPin(); }
 }
-var marcas={"BALERINA":["DOBLE A","VIASCAR"],"TENIS DAMA":["EURO","VIAS","PAVIRT","BRATTAR","DIMARS"],"TACOS":["DANIELA","YULIANA","TERRAMODA","MARLIZ","TRICKS","CALZA PERU"],"BOTINES DAMA":["KROATA","MAXATI","JHOSARY","D'ANGELES","EURO","ANTONELLA","ASTOP","POOL","JHORALYS"],"ZAPATOS":["GABYS","D' MAJOR","DUSANTOS","MORENA","YOLY","JHAMILSON","EDDY","QUIMPER","MOROTY","RAFAELLA","RAGUZZA","COQUETA"],"BOTAS":["JHORALYS","JHOSARY"],"CALZADOS VARON":["SIRWAY","FEDERLAND","EURO","VIAS","DIMARS","RIP JACK","NEXFORD","D'MAURUS","TOMMY'S","DNEECOSS","SANTA CRUZ"]};
 var datos={};
 var ventas=[];
 var fotoBase64="", ventaActualId=null, editarActualId=null;
 var fotoVentaBase64="";
 var comprobanteBase64="";
-var cat=document.getElementById('categoria'), mar=document.getElementById('marca');
-function cargarMarcas(){ var lista=marcas[cat.value]||[]; mar.innerHTML=lista.map(function(m){ return '<option>'+m+'</option>'; }).join(''); }
-cargarMarcas();
 function llenarPares(idSelect){ var s=document.getElementById(idSelect); var o=''; for(var i=1;i<=500;i++){ o+='<option>'+i+'</option>'; } s.innerHTML=o; }
 llenarPares('cantidad'); llenarPares('ventaCantDirecto'); llenarPares('ventaCant');
-var plantasGuardadas=leerSeguro('dmalu_plantas',["Sin planta / Normal","Plataforma","Planta Baja","Planta Alta","Cuña","Plataforma Alta","Plana / Flat","Planta de Goma","Planta de Suela"]);
-var coloresGuardados=leerSeguro('dmalu_colores',["Negro","Blanco","Nude","Café","Rojo","Rosado","Beige","Azul","Gris"]);
 var vendedoresGuardados=leerSeguro('dmalu_vendedores',["Iván"]);
-function cargarPlantas(){ document.getElementById('listaPlantas').innerHTML=plantasGuardadas.map(function(t){ return '<option value="'+t+'">'; }).join(''); }
-function cargarColores(){ document.getElementById('listaColores').innerHTML=coloresGuardados.map(function(t){ return '<option value="'+t+'">'; }).join(''); }
 function cargarVendedores(){ document.getElementById('listaVendedores').innerHTML=vendedoresGuardados.map(function(t){ return '<option value="'+t+'">'; }).join(''); }
-cargarPlantas(); cargarColores(); cargarVendedores();
+cargarVendedores();
 function guardarEnLista(lista, clave, valor, funcionCargar){ valor=(valor||'').trim(); if(!valor) return; if(lista.indexOf(valor)===-1){ lista.push(valor); guardarSeguro(clave, lista); funcionCargar(); } }
 function cambiarTab(t){ document.getElementById('seccionInv').style.display=t==='inv'?'block':'none'; document.getElementById('seccionVen').style.display=t==='ven'?'block':'none'; document.getElementById('tabInv').classList.toggle('activo',t==='inv'); document.getElementById('tabVen').classList.toggle('activo',t==='ven'); if(t==='ven'){ cargarProductosParaVenta(); mostrarVentas(); } }
 function comprimirFoto(file, callback){
@@ -488,92 +489,80 @@ function leerComprobante(e, previewId){
   });
   e.target.value='';
 }
+function modeloDeProducto(p){ return p.modelo || (p.codigo||'').split('-').slice(0,-1).join('-'); }
 async function agregar(){
-  var id=document.getElementById('codigo').value.trim().toUpperCase()||'PROD-'+Date.now().toString().slice(-5);
-  guardarEnLista(plantasGuardadas,'dmalu_plantas',document.getElementById('tipoPlanta').value, cargarPlantas);
-  guardarEnLista(coloresGuardados,'dmalu_colores',document.getElementById('color').value, cargarColores);
+  var marcaVal=document.getElementById('marca').value.trim().toUpperCase();
+  var modeloVal=document.getElementById('modelo').value.trim().toUpperCase();
+  var tallaVal=document.getElementById('talla').value.trim();
+  var colorVal=document.getElementById('color').value.trim();
+  var tacoVal=document.getElementById('numeroTaco').value.trim();
+  var plantaVal=document.getElementById('tipoPlanta').value.trim();
+  if(!marcaVal) return alert('Escribe la Marca');
+  if(!modeloVal) return alert('Escribe el Modelo');
+  if(!tallaVal) return alert('Escribe la Talla');
+  if(!colorVal) return alert('Escribe el Color');
+  await guardarEnCatalogo('marcas', marcaVal);
+  await guardarEnCatalogo('modelos', modeloVal);
+  await guardarEnCatalogo('tallas', tallaVal);
+  await guardarEnCatalogo('colores', colorVal);
+  await guardarEnCatalogo('tacos', tacoVal);
+  await guardarEnCatalogo('plantas', plantaVal);
+  var id=(modeloVal+'-'+tallaVal).toUpperCase();
   var fotoFinal=fotoBase64;
   if(!fotoFinal){
-    var modeloBase=id.split('-').slice(0,-1).join('-');
     Object.keys(datos).forEach(function(k){
       var p=datos[k];
-      if(p.marca===mar.value && p.codigo.split('-').slice(0,-1).join('-')===modeloBase && p.foto){ fotoFinal=p.foto; }
+      if(p.marca===marcaVal && modeloDeProducto(p)===modeloVal && p.foto){ fotoFinal=p.foto; }
     });
   }
-  var obj={codigo:id,categoria:cat.value,marca:mar.value,numeroTaco:document.getElementById('numeroTaco').value,tipoPlanta:document.getElementById('tipoPlanta').value,talla:document.getElementById('talla').value,color:document.getElementById('color').value,detalles:document.getElementById('detalles').value,edicionesDetalles:0,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:+document.getElementById('cantidad').value||0,foto:fotoFinal,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
-  try{ await colInv.doc(id).set(obj); alert('Guardado en la nube por '+nombreUsuarioActual()+' - '+mar.value); fotoBase64=""; var prev=document.getElementById('previewFoto'); if(prev){ prev.src=''; prev.style.display='none'; } }catch(e){ alert('Error nube: '+e.message+' ¿Creaste Firestore en modo prueba?'); }
+  var obj={codigo:id,modelo:modeloVal,categoria:'CALZADO',marca:marcaVal,numeroTaco:tacoVal,tipoPlanta:plantaVal,talla:tallaVal,color:colorVal,detalles:document.getElementById('detalles').value,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:+document.getElementById('cantidad').value||0,foto:fotoFinal,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
+  try{ await colInv.doc(id+'-'+colorVal.toUpperCase()).set(obj); alert('Guardado en la nube por '+nombreUsuarioActual()+' - '+marcaVal+' '+modeloVal); fotoBase64=""; var prev=document.getElementById('previewFoto'); if(prev){ prev.src=''; prev.style.display='none'; } }catch(e){ alert('Error nube: '+e.message); }
 }
 async function agregarVariantes(){
-  var codigoBase=document.getElementById('codigo').value.trim().toUpperCase();
-  if(!codigoBase) return alert('Primero escribe el código base, Ej: BAL-DOBLEA');
-  var modeloBase=codigoBase.split('-').slice(0,-1).join('-') || codigoBase;
+  var marcaVal=document.getElementById('marca').value.trim().toUpperCase();
+  var modeloVal=document.getElementById('modelo').value.trim().toUpperCase();
+  var tacoVal=document.getElementById('numeroTaco').value.trim();
+  var plantaVal=document.getElementById('tipoPlanta').value.trim();
+  if(!marcaVal || !modeloVal) return alert('Primero escribe Marca y Modelo, Ej: DOBLE A / BAL-DOBLEA');
   var tallas=(document.getElementById('tallasVariantes').value||'').split(',').map(function(t){return t.trim()}).filter(function(t){return t});
   var colores=(document.getElementById('coloresVariantes').value||'').split(',').map(function(c){return c.trim()}).filter(function(c){return c});
   if(tallas.length===0) return alert('Escribe las tallas: 36,37,38');
   if(colores.length===0) colores=[document.getElementById('color').value||'Negro'];
+  await guardarEnCatalogo('marcas', marcaVal);
+  await guardarEnCatalogo('modelos', modeloVal);
+  tallas.forEach(function(t){ guardarEnCatalogo('tallas', t); });
+  colores.forEach(function(c){ guardarEnCatalogo('colores', c); });
+  await guardarEnCatalogo('tacos', tacoVal);
+  await guardarEnCatalogo('plantas', plantaVal);
   var cant=+document.getElementById('cantidad').value||0;
   var fotoFinal=fotoBase64;
   if(!fotoFinal){
-    Object.keys(datos).forEach(function(k){ var p=datos[k]; if(p.marca===mar.value && p.foto) fotoFinal=p.foto; });
+    Object.keys(datos).forEach(function(k){ var p=datos[k]; if(p.marca===marcaVal && modeloDeProducto(p)===modeloVal && p.foto) fotoFinal=p.foto; });
   }
   var creados=0;
   for(var ti=0; ti<tallas.length; ti++){
     for(var ci=0; ci<colores.length; ci++){
-      var idNuevo=modeloBase+'-'+tallas[ti];
+      var idNuevo=(modeloVal+'-'+tallas[ti]).toUpperCase();
       var existe=Object.keys(datos).some(function(k){ return datos[k].codigo===idNuevo && (datos[k].color||'').toLowerCase()===colores[ci].toLowerCase(); });
       if(existe) continue;
-      var obj={codigo:idNuevo,categoria:cat.value,marca:mar.value,numeroTaco:document.getElementById('numeroTaco').value,tipoPlanta:document.getElementById('tipoPlanta').value,talla:tallas[ti],color:colores[ci],detalles:document.getElementById('detalles').value,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:cant,foto:fotoFinal,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
-      await colInv.doc(idNuevo+'-'+colores[ci]).set(obj);
+      var obj={codigo:idNuevo,modelo:modeloVal,categoria:'CALZADO',marca:marcaVal,numeroTaco:tacoVal,tipoPlanta:plantaVal,talla:tallas[ti],color:colores[ci],detalles:document.getElementById('detalles').value,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:cant,foto:fotoFinal,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
+      await colInv.doc(idNuevo+'-'+colores[ci].toUpperCase()).set(obj);
       creados++;
     }
   }
-  alert('✅ Se crearon '+creados+' variantes con la misma foto.\nModelo: '+modeloBase+'\nTallas: '+tallas.join(', ')+'\nColores: '+colores.join(', '));
-}
-function cargarReponer(){
-  var sel=document.getElementById('reponerProducto');
-  if(!sel) return;
-  var html='<option value="">-- Elige el calzado que llegó --</option>';
-  Object.keys(datos).forEach(function(id){
-    var p=datos[id];
-    html+='<option value="'+id+'">'+p.marca+' - '+p.codigo+' - Talla '+p.talla+' - '+p.color+' (Stock: '+p.cant+')</option>';
-  });
-  sel.innerHTML=html;
-  var selCant=document.getElementById('reponerCant');
-  if(selCant && selCant.options.length===0){
-    var o=''; for(var i=1;i<=500;i++){ o+='<option>'+i+'</option>'; }
-    selCant.innerHTML=o;
-  }
-  mostrarStockActual();
-}
-function mostrarStockActual(){
-  var id=document.getElementById('reponerProducto').value;
-  var txt=document.getElementById('stockActualTexto');
-  if(!id || !datos[id]){ txt.innerHTML='Stock actual: -'; return; }
-  txt.innerHTML='Stock actual: '+datos[id].cant+' pares • '+datos[id].marca+' - Talla '+datos[id].talla+' - '+datos[id].color;
-}
-async function reponerStock(){
-  var id=document.getElementById('reponerProducto').value;
-  var cant=+document.getElementById('reponerCant').value||0;
-  if(!id) return alert('Elige primero qué calzado llegó');
-  var p=datos[id];
-  var nuevo=(p.cant||0)+cant;
-  try{
-    await colInv.doc(id).update({cant:nuevo,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Nuevo ingreso +'+cant,ultimoCambioFecha:fechaAhora()});
-    alert('✅ Nuevo ingreso guardado por '+nombreUsuarioActual()+'\n'+p.marca+' - Talla '+p.talla+' - '+p.color+'\nAntes: '+p.cant+' → Ahora: '+nuevo);
-    cargarReponer();
-  }catch(e){ alert(e.message); }
+  alert('✅ Se crearon '+creados+' variantes con la misma foto.\nModelo: '+modeloVal+'\nTallas: '+tallas.join(', ')+'\nColores: '+colores.join(', '));
 }
 async function cambiar(id,d){
   var p=datos[id]; if(!p) return;
   var nuevo=Math.max(0,(p.cant||0)+d);
   try{ await colInv.doc(id).update({cant:nuevo,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion: d>0 ? '+ Entrada de stock' : '- Salida de stock',ultimoCambioFecha:fechaAhora()}); }catch(e){ alert(e.message); }
 }
-function abrirEditar(id){ var p=datos[id]; editarActualId=id; document.getElementById('editarInfo').innerHTML='<b>'+p.marca+'</b>'; document.getElementById('editarTexto').value=p.detalles||''; document.getElementById('modalEditar').style.display='flex'; }
+function abrirEditar(id){ var p=datos[id]; editarActualId=id; document.getElementById('editarInfo').innerHTML='<b>'+p.marca+' '+(modeloDeProducto(p))+'</b>'; document.getElementById('editarTexto').value=p.detalles||''; document.getElementById('modalEditar').style.display='flex'; }
 function cerrarEditar(){ document.getElementById('modalEditar').style.display='none'; }
 async function guardarEdicion(){
   try{ await colInv.doc(editarActualId).update({detalles:document.getElementById('editarTexto').value,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Editó los detalles',ultimoCambioFecha:fechaAhora()}); cerrarEditar(); alert('Guardado'); }catch(e){ alert(e.message); }
 }
-function abrirVenta(id){ ventaActualId=id; var p=datos[id]; document.getElementById('ventaInfo').innerHTML='<b>'+p.marca+'</b> - '+p.categoria+'<br>'+p.codigo+' | Talla '+p.talla+' | '+p.numeroTaco+'<br>Stock: <b>'+p.cant+'</b>'; document.getElementById('ventaPrecio').value=p.pv; document.getElementById('ventaCant').value=1; if(usuarioActual) document.getElementById('ventaVendedorModal').value=usuarioActual.nombre; actualizarTotalVenta(); document.getElementById('modalVenta').style.display='flex'; }
+function abrirVenta(id){ ventaActualId=id; var p=datos[id]; document.getElementById('ventaInfo').innerHTML='<b>'+p.marca+'</b> - '+(modeloDeProducto(p))+'<br>'+p.codigo+' | Talla '+p.talla+' | '+p.numeroTaco+'<br>Stock: <b>'+p.cant+'</b>'; document.getElementById('ventaPrecio').value=p.pv; document.getElementById('ventaCant').value=1; if(usuarioActual) document.getElementById('ventaVendedorModal').value=usuarioActual.nombre; actualizarTotalVenta(); document.getElementById('modalVenta').style.display='flex'; }
 document.getElementById('ventaPrecio').addEventListener('input', actualizarTotalVenta);
 document.getElementById('ventaCant').addEventListener('change', actualizarTotalVenta);
 function actualizarTotalVenta(){ var pr=+document.getElementById('ventaPrecio').value||0; var ca=+document.getElementById('ventaCant').value||0; document.getElementById('ventaTotal').innerHTML='Total: '+(pr*ca)+' Bs.'; }
@@ -584,7 +573,7 @@ async function hacerVenta(id, precio, cant, vendedor, pago){
   var vendedorFinal = vendedor || nombreUsuarioActual();
   guardarEnLista(vendedoresGuardados,'dmalu_vendedores',vendedorFinal, cargarVendedores);
   var ahora=new Date(); var fechaTexto=ahora.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'}); var horaTexto=ahora.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:true});
-  var obj={codigo:p.codigo,marca:p.marca,categoria:p.categoria,talla:p.talla||'',numeroTaco:p.numeroTaco||'',tipoPlanta:p.tipoPlanta||'',color:p.color||'',detalles:p.detalles||'',precioVenta:precio,cantidad:cant,total:precio*cant,precioCompra:p.pc||0,ganancia:(precio-(p.pc||0))*cant,vendedor:vendedorFinal,modificadoPor:nombreUsuarioActual(),pago:pago,fecha:fechaTexto,hora:horaTexto,fechaHora:fechaTexto+' - '+horaTexto,fechaCorta:fechaTexto,timestamp:Date.now(),foto:fotoVentaBase64,comprobante:comprobanteBase64};
+  var obj={codigo:p.codigo,modelo:modeloDeProducto(p),marca:p.marca,categoria:'CALZADO',talla:p.talla||'',numeroTaco:p.numeroTaco||'',tipoPlanta:p.tipoPlanta||'',color:p.color||'',detalles:p.detalles||'',precioVenta:precio,cantidad:cant,total:precio*cant,precioCompra:p.pc||0,ganancia:(precio-(p.pc||0))*cant,vendedor:vendedorFinal,modificadoPor:nombreUsuarioActual(),pago:pago,fecha:fechaTexto,hora:horaTexto,fechaHora:fechaTexto+' - '+horaTexto,fechaCorta:fechaTexto,timestamp:Date.now(),foto:fotoVentaBase64,comprobante:comprobanteBase64};
   try{
     await colVentas.add(obj);
     await colInv.doc(id).update({cant:p.cant-cant,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Vendió '+cant+' pares',ultimoCambioFecha:fechaAhora()});
@@ -606,7 +595,7 @@ async function confirmarVenta(){
   var precio=+document.getElementById('ventaPrecio').value||0; var cant=+document.getElementById('ventaCant').value||0;
   if(await hacerVenta(ventaActualId, precio, cant, document.getElementById('ventaVendedorModal').value, document.getElementById('ventaPago').value)){ cerrarModal(); limpiarFotoVenta(); alert('Venta registrada por '+nombreUsuarioActual()); }
 }
-function cargarProductosParaVenta(){ var sel=document.getElementById('ventaProducto'); var html='<option value="">-- Venta sin modelo / Venta rápida --</option>'; Object.keys(datos).forEach(function(id){ var p=datos[id]; html+='<option value="'+id+'">'+p.marca+' - '+p.codigo+' - Talla '+p.talla+' - '+p.color+' (Stock: '+p.cant+')</option>'; }); sel.innerHTML=html; actualizarPrecioVenta(); }
+function cargarProductosParaVenta(){ var sel=document.getElementById('ventaProducto'); var html='<option value="">-- Venta sin modelo / Venta rápida --</option>'; Object.keys(datos).forEach(function(id){ var p=datos[id]; html+='<option value="'+id+'">'+p.marca+' - '+(modeloDeProducto(p))+' - Talla '+p.talla+' - '+p.color+' (Stock: '+p.cant+')</option>'; }); sel.innerHTML=html; actualizarPrecioVenta(); }
 function actualizarPrecioVenta(){ var id=document.getElementById('ventaProducto').value; if(!id || !datos[id]){ document.getElementById('ventaTotalDirecto').innerHTML='Venta rápida - escribe el precio'; return; } document.getElementById('ventaPrecioDirecto').value=datos[id].pv; var pr=+document.getElementById('ventaPrecioDirecto').value||0; var ca=+document.getElementById('ventaCantDirecto').value||0; document.getElementById('ventaTotalDirecto').innerHTML='Total: '+(pr*ca)+' Bs.'; }
 document.getElementById('ventaPrecioDirecto').addEventListener('input', actualizarPrecioVenta);
 document.getElementById('ventaCantDirecto').addEventListener('change', actualizarPrecioVenta);
@@ -621,27 +610,26 @@ async function confirmarVentaDirecta(){
   var marcaManual=document.getElementById('ventaMarcaManual').value.trim() || 'SIN MODELO';
   var modeloManual=document.getElementById('ventaModeloManual').value.trim() || 'VENTA RAPIDA';
   var ahora=new Date(); var fechaTexto=ahora.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'}); var horaTexto=ahora.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:true});
-  var obj={codigo:modeloManual,marca:marcaManual,categoria:'VENTA RAPIDA',talla:'',numeroTaco:'',tipoPlanta:'',color:'',detalles:'Venta rápida sin modelo',precioVenta:precio,cantidad:cant,total:precio*cant,precioCompra:0,ganancia:precio*cant,vendedor:vendedor||nombreUsuarioActual(),modificadoPor:nombreUsuarioActual(),pago:pago,fecha:fechaTexto,hora:horaTexto,fechaHora:fechaTexto+' - '+horaTexto,fechaCorta:fechaTexto,timestamp:Date.now(),foto:fotoVentaBase64,comprobante:comprobanteBase64};
+  var obj={codigo:modeloManual,modelo:modeloManual,marca:marcaManual,categoria:'VENTA RAPIDA',talla:'',numeroTaco:'',tipoPlanta:'',color:'',detalles:'Venta rápida sin modelo',precioVenta:precio,cantidad:cant,total:precio*cant,precioCompra:0,ganancia:precio*cant,vendedor:vendedor||nombreUsuarioActual(),modificadoPor:nombreUsuarioActual(),pago:pago,fecha:fechaTexto,hora:horaTexto,fechaHora:fechaTexto+' - '+horaTexto,fechaCorta:fechaTexto,timestamp:Date.now(),foto:fotoVentaBase64,comprobante:comprobanteBase64};
   try{ await colVentas.add(obj); alert('✅ Venta rápida registrada con foto por '+nombreUsuarioActual()); limpiarFotoVenta(); document.getElementById('ventaMarcaManual').value=''; document.getElementById('ventaModeloManual').value=''; }catch(e){ alert(e.message); }
 }
 var filtroMarca='', filtroModelo='', filtroTalla='', filtroColor='';
 function toggleMenu(id){ var el=document.getElementById(id); el.style.display = el.style.display==='none' ? 'block' : 'none'; }
 function unico(arr){ return arr.filter(function(v,i){ return v && arr.indexOf(v)===i; }).sort(); }
-function modeloDeCodigo(c){ var p=(c||'').split('-'); if(p.length>1) p.pop(); return p.join('-'); }
 function construirMenu(){
   var marcasU = unico(Object.keys(datos).map(function(id){ return datos[id].marca; }));
   var html='<button class="btn-out btn-mini" onclick="elegirMarca(\'\')">Todas las marcas</button>';
   marcasU.forEach(function(m){ html+='<button class="btn-out btn-mini" onclick="elegirMarca(\''+m+'\')">👟 '+m+'</button>'; });
   document.getElementById('menuMarcas').innerHTML=html;
-  var modelos = unico(Object.keys(datos).filter(function(id){ return !filtroMarca || datos[id].marca===filtroMarca; }).map(function(id){ return modeloDeCodigo(datos[id].codigo); }));
+  var modelos = unico(Object.keys(datos).filter(function(id){ return !filtroMarca || datos[id].marca===filtroMarca; }).map(function(id){ return modeloDeProducto(datos[id]); }));
   var html2='<button class="btn-out btn-mini" onclick="elegirModelo(\'\')">Todos los modelos</button>';
   modelos.forEach(function(m){ html2+='<button class="btn-out btn-mini" onclick="elegirModelo(\''+m+'\')">📦 '+m+'</button>'; });
   document.getElementById('menuModelos').innerHTML=html2;
-  var tallas = unico(Object.keys(datos).filter(function(id){ if(filtroMarca && datos[id].marca!==filtroMarca) return false; if(filtroModelo && modeloDeCodigo(datos[id].codigo)!==filtroModelo) return false; return true; }).map(function(id){ return String(datos[id].talla); }));
+  var tallas = unico(Object.keys(datos).filter(function(id){ if(filtroMarca && datos[id].marca!==filtroMarca) return false; if(filtroModelo && modeloDeProducto(datos[id])!==filtroModelo) return false; return true; }).map(function(id){ return String(datos[id].talla); }));
   var html3='<button class="btn-out btn-mini" onclick="elegirTalla(\'\')">Todas las tallas</button>';
   tallas.forEach(function(t){ html3+='<button class="btn-out btn-mini" onclick="elegirTalla(\''+t+'\')">📏 Talla '+t+'</button>'; });
   document.getElementById('menuTallas').innerHTML=html3;
-  var colores = unico(Object.keys(datos).filter(function(id){ if(filtroMarca && datos[id].marca!==filtroMarca) return false; if(filtroModelo && modeloDeCodigo(datos[id].codigo)!==filtroModelo) return false; if(filtroTalla && String(datos[id].talla)!==String(filtroTalla)) return false; return true; }).map(function(id){ return datos[id].color; }));
+  var colores = unico(Object.keys(datos).filter(function(id){ if(filtroMarca && datos[id].marca!==filtroMarca) return false; if(filtroModelo && modeloDeProducto(datos[id])!==filtroModelo) return false; if(filtroTalla && String(datos[id].talla)!==String(filtroTalla)) return false; return true; }).map(function(id){ return datos[id].color; }));
   var html4='<button class="btn-out btn-mini" onclick="elegirColor(\'\')">Todos los colores</button>';
   colores.forEach(function(c){ html4+='<button class="btn-out btn-mini" onclick="elegirColor(\''+c+'\')">🎨 '+c+'</button>'; });
   document.getElementById('menuColores').innerHTML=html4;
@@ -654,7 +642,7 @@ function elegirColor(c){ filtroColor=c; document.getElementById('txtColor').inne
 function limpiarMenu(){ filtroMarca=''; filtroModelo=''; filtroTalla=''; filtroColor=''; document.getElementById('txtMarca').innerHTML='Todas'; document.getElementById('txtModelo').innerHTML='Todos'; document.getElementById('txtTalla').innerHTML='Todas'; document.getElementById('txtColor').innerHTML='Todos'; document.getElementById('zonaModelo').style.display='none'; document.getElementById('zonaTalla').style.display='none'; document.getElementById('zonaColor').style.display='none'; construirMenu(); mostrar(); }
 function actualizarResultadoMenu(){
   var total=0, productos=0;
-  Object.keys(datos).forEach(function(id){ var p=datos[id]; if(filtroMarca && p.marca!==filtroMarca) return; if(filtroModelo && modeloDeCodigo(p.codigo)!==filtroModelo) return; if(filtroTalla && String(p.talla)!==String(filtroTalla)) return; if(filtroColor && p.color!==filtroColor) return; total += p.cant||0; productos++; });
+  Object.keys(datos).forEach(function(id){ var p=datos[id]; if(filtroMarca && p.marca!==filtroMarca) return; if(filtroModelo && modeloDeProducto(p)!==filtroModelo) return; if(filtroTalla && String(p.talla)!==String(filtroTalla)) return; if(filtroColor && p.color!==filtroColor) return; total += p.cant||0; productos++; });
   var res=document.getElementById('resultadoMenu');
   if(filtroMarca || filtroModelo || filtroTalla || filtroColor){ res.style.display='block'; res.innerHTML='✅ <b>'+productos+' productos</b><br>👟 <b>'+total+' PARES DISPONIBLES</b><br><small>'+(filtroMarca||'Todas las marcas')+' / '+(filtroModelo||'Todos los modelos')+' / '+(filtroTalla||'Todas las tallas')+' / '+(filtroColor||'Todos los colores')+'</small>'; } else { res.style.display='none'; }
 }
@@ -667,25 +655,25 @@ function mostrar(){
   var q=document.getElementById('buscador').value.toLowerCase(); var html='';
   var listaFiltrada=[];
   Object.keys(datos).forEach(function(id){
-    var p=datos[id]; if(q && (p.codigo+' '+p.marca+' '+p.talla+' '+p.color+' '+p.categoria).toLowerCase().indexOf(q)===-1) return;
+    var p=datos[id]; if(q && (p.codigo+' '+p.marca+' '+(p.modelo||'')+' '+p.talla+' '+p.color+' '+(p.categoria||'')).toLowerCase().indexOf(q)===-1) return;
     if(filtroMarca && p.marca!==filtroMarca) return;
-    if(filtroModelo && modeloDeCodigo(p.codigo)!==filtroModelo) return;
+    if(filtroModelo && modeloDeProducto(p)!==filtroModelo) return;
     if(filtroTalla && String(p.talla)!==String(filtroTalla)) return;
     if(filtroColor && p.color!==filtroColor) return;
     listaFiltrada.push(p);
   });
   listaFiltrada.sort(function(a,b){
-    if(a.categoria!==b.categoria) return a.categoria.localeCompare(b.categoria);
-    if(a.marca!==b.marca) return a.marca.localeCompare(b.marca);
+    if((a.marca||'')!==(b.marca||'')) return (a.marca||'').localeCompare(b.marca||'');
+    if(modeloDeProducto(a)!==modeloDeProducto(b)) return modeloDeProducto(a).localeCompare(modeloDeProducto(b));
     return (parseInt(a.talla)||0)-(parseInt(b.talla)||0);
   });
-  var catActual='', marcaActual='', tallaActual='';
+  var marcaActual='', modeloActual='', tallaActual='';
   listaFiltrada.forEach(function(p){
-    if(p.categoria!==catActual){ catActual=p.categoria; marcaActual=''; tallaActual=''; html+='<div class="grupo-cat">📦 '+catActual+'</div>'; }
-    if(p.marca!==marcaActual){ marcaActual=p.marca; tallaActual=''; html+='<div class="grupo-marca">👟 '+marcaActual+'</div>'; }
+    if(p.marca!==marcaActual){ marcaActual=p.marca; modeloActual=''; tallaActual=''; html+='<div class="grupo-cat">👟 '+marcaActual+'</div>'; }
+    if(modeloDeProducto(p)!==modeloActual){ modeloActual=modeloDeProducto(p); tallaActual=''; html+='<div class="grupo-marca">📦 '+modeloActual+'</div>'; }
     if(String(p.talla)!==tallaActual){ tallaActual=String(p.talla); html+='<div class="grupo-talla">📏 Talla '+tallaActual+'</div>'; }
     var id=p.codigo; var img=p.foto||'https://via.placeholder.com/400x300?text=DMALU';
-    html+='<div class="prod"><img src="'+img+'"><div class="info"><span><span class="badge">'+p.categoria+'</span></span><b>'+p.marca+' - T'+p.talla+'</b><small>'+p.codigo+' • '+p.color+'</small><div class="espec">👠 '+p.numeroTaco+' • 🦶 '+(p.tipoPlanta||'-')+'</div><div><span class="stock">Stock: '+p.cant+'</span></div>';
+    html+='<div class="prod"><img src="'+img+'"><div class="info"><span><span class="badge">'+p.marca+'</span></span><b>'+p.marca+' - '+modeloDeProducto(p)+' - T'+p.talla+'</b><small>'+p.codigo+' • '+p.color+'</small><div class="espec">👠 '+p.numeroTaco+' • 🦶 '+(p.tipoPlanta||'-')+'</div><div><span class="stock">Stock: '+p.cant+'</span></div>';
     html+='<div class="ver-mas" onclick="toggleDetalle(\''+id+'\')">Ver detalles / quién lo registró ▼</div>';
     html+='<div id="det-'+id+'" style="display:none"><div class="detalles-box">📝 '+(p.detalles||'Sin detalles')+'</div><div class="cambio-por">👤 Por: <b>'+(p.registradoPor||'-')+'</b><br><small>'+(p.ultimoCambioFecha||'')+'</small></div></div>';
     html+='<div class="btn-row"><button class="btn-editar btn-mini full-btn" onclick="abrirEditar(\''+id+'\')">✏️ Editar Detalles</button></div></div></div>';
@@ -698,7 +686,7 @@ function mostrarVentas(){
   var hoy=new Date().toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'}); var totalHoy=0, paresHoy=0, ganHoy=0, totalHist=0;
   ventas.forEach(function(v){ totalHist+=v.total||0; if(v.fechaCorta===hoy){ totalHoy+=v.total||0; paresHoy+=v.cantidad||0; ganHoy+=v.ganancia||0; } });
   document.getElementById('totalHoy').innerHTML=totalHoy+' Bs.'; document.getElementById('paresHoy').innerHTML=paresHoy; document.getElementById('ganHoy').innerHTML=ganHoy+' Bs.'; document.getElementById('totalHist').innerHTML=totalHist+' Bs.';
-  var html=''; ventas.forEach(function(v){ var t=(v.marca+' '+v.codigo+' '+v.vendedor).toLowerCase(); if(q && t.indexOf(q)===-1) return; var fotoHtml=v.foto?'<br><img src="'+v.foto+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:6px">':''; var compHtml=v.comprobante?'<br><small>🧾 Comprobante QR:</small><br><img src="'+v.comprobante+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:4px">':''; html+='<div class="venta-item"><span class="fecha-venta">📅 '+v.fechaHora+'</span><br><b>'+v.marca+'</b> - '+v.categoria+'<br>'+v.codigo+' | Talla '+v.talla+' | Taco '+v.numeroTaco+' | Planta '+v.tipoPlanta+' | Color '+v.color+'<br>'+v.cantidad+' pares x '+v.precioVenta+' Bs. = <b>'+v.total+' Bs.</b><br>👤 Vendido por: <b>'+(v.vendedor||'Sin vendedor')+'</b><br>🔄 Registrado por usuario: <b>'+(v.modificadoPor||v.vendedor||'-')+'</b> | Pago: '+v.pago+' | Ganancia: '+v.ganancia+' Bs.'+fotoHtml+compHtml+'</div>'; });
+  var html=''; ventas.forEach(function(v){ var t=(v.marca+' '+v.codigo+' '+v.vendedor).toLowerCase(); if(q && t.indexOf(q)===-1) return; var fotoHtml=v.foto?'<br><img src="'+v.foto+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:6px">':''; var compHtml=v.comprobante?'<br><small>🧾 Comprobante QR:</small><br><img src="'+v.comprobante+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:4px">':''; html+='<div class="venta-item"><span class="fecha-venta">📅 '+v.fechaHora+'</span><br><b>'+v.marca+'</b> - '+(v.modelo||v.categoria||'')+'<br>'+v.codigo+' | Talla '+v.talla+' | Taco '+v.numeroTaco+' | Planta '+v.tipoPlanta+' | Color '+v.color+'<br>'+v.cantidad+' pares x '+v.precioVenta+' Bs. = <b>'+v.total+' Bs.</b><br>👤 Vendido por: <b>'+(v.vendedor||'Sin vendedor')+'</b><br>🔄 Registrado por usuario: <b>'+(v.modificadoPor||v.vendedor||'-')+'</b> | Pago: '+v.pago+' | Ganancia: '+v.ganancia+' Bs.'+fotoHtml+compHtml+'</div>'; });
   document.getElementById('listaVentas').innerHTML=html||'<p style="text-align:center">Aún no hay ventas</p>';
 }
 function limpiarCSV(t){ if(t===null||t===undefined) return ''; t=String(t).replace(/"/g,'""').replace(/\n/g,' '); return '"'+t+'"'; }
@@ -711,10 +699,10 @@ function descargarArchivoCSV(nombre, contenido){
 function descargarInventarioExcel(){
   if(Object.keys(datos).length===0) return alert('Aún no hay inventario para descargar');
   var csv='D\'MALU - REPORTE INVENTARIO - '+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'\n\n';
-  csv+='Codigo,Categoria,Marca,Numero Taco,Tipo Planta,Talla,Color,Detalles,Precio Compra,Precio Venta,Stock,Registrado Por,Ultimo Cambio,Ultimo Cambio Por,Ultimo Cambio Fecha\n';
+  csv+='Codigo,Modelo,Marca,Taco,Planta,Talla,Color,Detalles,Precio Compra,Precio Venta,Stock,Registrado Por,Ultimo Cambio,Ultimo Cambio Por,Ultimo Cambio Fecha\n';
   Object.keys(datos).forEach(function(id){
     var p=datos[id];
-    csv+=[limpiarCSV(p.codigo),limpiarCSV(p.categoria),limpiarCSV(p.marca),limpiarCSV(p.numeroTaco),limpiarCSV(p.tipoPlanta),limpiarCSV(p.talla),limpiarCSV(p.color),limpiarCSV(p.detalles),p.pc||0,p.pv||0,p.cant||0,limpiarCSV(p.registradoPor),limpiarCSV(p.ultimoCambioAccion),limpiarCSV(p.ultimoCambioPor),limpiarCSV(p.ultimoCambioFecha)].join(',')+'\n';
+    csv+=[limpiarCSV(p.codigo),limpiarCSV(modeloDeProducto(p)),limpiarCSV(p.marca),limpiarCSV(p.numeroTaco),limpiarCSV(p.tipoPlanta),limpiarCSV(p.talla),limpiarCSV(p.color),limpiarCSV(p.detalles),p.pc||0,p.pv||0,p.cant||0,limpiarCSV(p.registradoPor),limpiarCSV(p.ultimoCambioAccion),limpiarCSV(p.ultimoCambioPor),limpiarCSV(p.ultimoCambioFecha)].join(',')+'\n';
   });
   var totalStock=Object.keys(datos).reduce(function(a,id){return a+(datos[id].cant||0)},0);
   csv+='\nTotal productos,'+Object.keys(datos).length+',Total pares en stock,'+totalStock+'\n';
@@ -728,8 +716,8 @@ function descargarInventarioPDF(){
   var h='<html><head><meta charset="UTF-8"><title>D\'MALU Inventario</title><style>body{font-family:system-ui;padding:16px} h1{color:#0F2A44;text-align:center} h2{background:#0F2A44;color:#E8D48B;padding:8px;border-radius:8px} table{width:100%;border-collapse:collapse;font-size:11px} th,td{border:1px solid #ccc;padding:5px;text-align:left} th{background:#0F2A44;color:#fff} .res{background:#FFF8E6;padding:10px;border-radius:10px;text-align:center;font-weight:800}</style></head><body>';
   h+='<h1>D\'MALU - Reporte de Inventario</h1><p style="text-align:center">'+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'</p>';
   h+='<div class="res">Productos: '+Object.keys(datos).length+' | Total pares en stock: '+totalStock+'</div>';
-  h+='<h2>📦 INVENTARIO ACTUAL</h2><table><tr><th>Código</th><th>Categoría</th><th>Marca</th><th>Talla</th><th>Taco</th><th>Planta</th><th>Color</th><th>Precio Compra</th><th>Precio Venta</th><th>Stock</th><th>Registrado Por</th></tr>';
-  Object.keys(datos).forEach(function(id){ var p=datos[id]; h+='<tr><td>'+(p.codigo||'')+'</td><td>'+(p.categoria||'')+'</td><td>'+(p.marca||'')+'</td><td>'+(p.talla||'')+'</td><td>'+(p.numeroTaco||'')+'</td><td>'+(p.tipoPlanta||'')+'</td><td>'+(p.color||'')+'</td><td>'+(p.pc||0)+' Bs.</td><td>'+(p.pv||0)+' Bs.</td><td>'+(p.cant||0)+'</td><td>'+(p.registradoPor||'')+'</td></tr>'; });
+  h+='<h2>📦 INVENTARIO ACTUAL</h2><table><tr><th>Código</th><th>Modelo</th><th>Marca</th><th>Talla</th><th>Taco</th><th>Planta</th><th>Color</th><th>Precio Compra</th><th>Precio Venta</th><th>Stock</th><th>Registrado Por</th></tr>';
+  Object.keys(datos).forEach(function(id){ var p=datos[id]; h+='<tr><td>'+(p.codigo||'')+'</td><td>'+(modeloDeProducto(p)||'')+'</td><td>'+(p.marca||'')+'</td><td>'+(p.talla||'')+'</td><td>'+(p.numeroTaco||'')+'</td><td>'+(p.tipoPlanta||'')+'</td><td>'+(p.color||'')+'</td><td>'+(p.pc||0)+' Bs.</td><td>'+(p.pv||0)+' Bs.</td><td>'+(p.cant||0)+'</td><td>'+(p.registradoPor||'')+'</td></tr>'; });
   h+='</table><p style="text-align:center;margin-top:20px">--- Fin del reporte Inventario D\'MALU ---</p>';
   h+='<script>window.onload=function(){window.print()}<\/script></body></html>';
   w.document.write(h); w.document.close();
@@ -737,9 +725,9 @@ function descargarInventarioPDF(){
 function descargarVentasExcel(){
   if(ventas.length===0) return alert('Aún no hay ventas para descargar');
   var csv='D\'MALU - REPORTE VENTAS - '+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'\n\n';
-  csv+='Fecha Hora,Codigo,Marca,Categoria,Talla,Numero Taco,Tipo Planta,Color,Detalles,Cantidad,Precio Venta,Total,Precio Compra,Ganancia,Vendedor,Registrado Por,Pago,Fecha,Comprobante\n';
+  csv+='Fecha Hora,Codigo,Modelo,Marca,Talla,Taco,Planta,Color,Detalles,Cantidad,Precio Venta,Total,Precio Compra,Ganancia,Vendedor,Registrado Por,Pago,Fecha,Comprobante\n';
   ventas.forEach(function(v){
-    csv+=[limpiarCSV(v.fechaHora),limpiarCSV(v.codigo),limpiarCSV(v.marca),limpiarCSV(v.categoria),limpiarCSV(v.talla),limpiarCSV(v.numeroTaco),limpiarCSV(v.tipoPlanta),limpiarCSV(v.color),limpiarCSV(v.detalles),v.cantidad||0,v.precioVenta||0,v.total||0,v.precioCompra||0,v.ganancia||0,limpiarCSV(v.vendedor),limpiarCSV(v.modificadoPor),limpiarCSV(v.pago),limpiarCSV(v.fechaCorta),v.comprobante?'SI':'NO'].join(',')+'\n';
+    csv+=[limpiarCSV(v.fechaHora),limpiarCSV(v.codigo),limpiarCSV(v.modelo||''),limpiarCSV(v.marca),limpiarCSV(v.talla),limpiarCSV(v.numeroTaco),limpiarCSV(v.tipoPlanta),limpiarCSV(v.color),limpiarCSV(v.detalles),v.cantidad||0,v.precioVenta||0,v.total||0,v.precioCompra||0,v.ganancia||0,limpiarCSV(v.vendedor),limpiarCSV(v.modificadoPor),limpiarCSV(v.pago),limpiarCSV(v.fechaCorta),v.comprobante?'SI':'NO'].join(',')+'\n';
   });
   var totalVentas=ventas.reduce(function(a,v){return a+(v.total||0)},0);
   var totalGanancia=ventas.reduce(function(a,v){return a+(v.ganancia||0)},0);
@@ -757,8 +745,8 @@ function descargarVentasPDF(){
   var h='<html><head><meta charset="UTF-8"><title>D\'MALU Ventas</title><style>body{font-family:system-ui;padding:16px} h1{color:#0F2A44;text-align:center} h2{background:#C9A86A;color:#111;padding:8px;border-radius:8px} table{width:100%;border-collapse:collapse;font-size:11px} th,td{border:1px solid #ccc;padding:5px;text-align:left} th{background:#0F2A44;color:#fff} .res{background:#FFF8E6;padding:10px;border-radius:10px;text-align:center;font-weight:800}</style></head><body>';
   h+='<h1>D\'MALU - Reporte de Ventas</h1><p style="text-align:center">'+fechaAhora()+' - Usuario: '+nombreUsuarioActual()+'</p>';
   h+='<div class="res">Total Ventas: '+totalVentas+' Bs. | Pares vendidos: '+totalPares+' | Ganancia total: '+totalGanancia+' Bs.</div>';
-  h+='<h2>💰 HISTORIAL DE VENTAS</h2><table><tr><th>Fecha</th><th>Código</th><th>Marca</th><th>Talla</th><th>Color</th><th>Cant.</th><th>Precio</th><th>Total</th><th>Ganancia</th><th>Vendedor</th><th>Pago</th><th>Registrado Por</th><th>Comprobante</th></tr>';
-  ventas.forEach(function(v){ h+='<tr><td>'+(v.fechaHora||'')+'</td><td>'+(v.codigo||'')+'</td><td>'+(v.marca||'')+'</td><td>'+(v.talla||'')+'</td><td>'+(v.color||'')+'</td><td>'+(v.cantidad||0)+'</td><td>'+(v.precioVenta||0)+' Bs.</td><td>'+(v.total||0)+' Bs.</td><td>'+(v.ganancia||0)+' Bs.</td><td>'+(v.vendedor||'')+'</td><td>'+(v.pago||'')+'</td><td>'+(v.modificadoPor||v.vendedor||'')+'</td><td>'+(v.comprobante?'SI':'NO')+'</td></tr>'; });
+  h+='<h2>💰 HISTORIAL DE VENTAS</h2><table><tr><th>Fecha</th><th>Código</th><th>Modelo</th><th>Marca</th><th>Talla</th><th>Color</th><th>Cant.</th><th>Precio</th><th>Total</th><th>Ganancia</th><th>Vendedor</th><th>Pago</th><th>Registrado Por</th><th>Comprobante</th></tr>';
+  ventas.forEach(function(v){ h+='<tr><td>'+(v.fechaHora||'')+'</td><td>'+(v.codigo||'')+'</td><td>'+(v.modelo||'')+'</td><td>'+(v.marca||'')+'</td><td>'+(v.talla||'')+'</td><td>'+(v.color||'')+'</td><td>'+(v.cantidad||0)+'</td><td>'+(v.precioVenta||0)+' Bs.</td><td>'+(v.total||0)+' Bs.</td><td>'+(v.ganancia||0)+' Bs.</td><td>'+(v.vendedor||'')+'</td><td>'+(v.pago||'')+'</td><td>'+(v.modificadoPor||v.vendedor||'')+'</td><td>'+(v.comprobante?'SI':'NO')+'</td></tr>'; });
   h+='</table><p style="text-align:center;margin-top:20px">--- Fin del reporte Ventas D\'MALU ---</p>';
   h+='<script>window.onload=function(){window.print()}<\/script></body></html>';
   w.document.write(h); w.document.close();
@@ -766,7 +754,7 @@ function descargarVentasPDF(){
 colInv.onSnapshot(function(snap){
   datos={};
   snap.forEach(function(doc){ datos[doc.id]=doc.data(); });
-  mostrar(); cargarProductosParaVenta(); cargarReponer();
+  mostrar(); cargarProductosParaVenta();
 });
 colVentas.orderBy("timestamp","desc").limit(500).onSnapshot(function(snap){
   ventas=[];
