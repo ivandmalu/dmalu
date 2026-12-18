@@ -100,15 +100,19 @@ label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;
 <button class="btn-main" onclick="registrarUsuario()">✅ REGISTRARSE Y ENTRAR</button>
 </div>
 <div id="loginElegir" style="display:none">
-<p><b>Elige tu nombre e ingresa con huella o PIN:</b></p>
+<p><b>Elige tu nombre:</b></p>
 <div id="listaUsuarios"></div>
 <div id="zonaCodigo" style="display:none">
 <p id="textoEntrarComo"></p>
-<button class="btn-main" style="background:#1E7A34" onclick="entrarConHuella()">👆 ENTRAR CON HUELLA</button>
+<p style="font-size:13px;color:#1E7A34;font-weight:800">👆 Pone tu huella...</p>
+<button class="btn-out" onclick="entrarConHuella()">👆 INTENTAR DE NUEVO CON HUELLA</button>
 <button class="btn-out" onclick="registrarHuella()">✋ REGISTRAR MI HUELLA EN ESTE CELULAR</button>
-<p style="font-size:11px;color:#666">Si no tienes huella registrada, usa tu PIN abajo</p>
+<button class="btn-del" onclick="mostrarPin()">🔢 USAR CÓDIGO / PIN</button>
+<div id="zonaPin" style="display:none">
+<p style="font-size:12px;color:#666">Escribe tu código de 4 dígitos:</p>
 <input id="codigoEntrar" class="codigo-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)">
 <button class="btn-main" onclick="verificarCodigo()">🔓 ENTRAR CON PIN</button>
+</div>
 </div>
 </div>
 </div>
@@ -284,8 +288,13 @@ function mostrarElegir(){
 function pedirCodigo(idx){
   usuarioAEntrar=idx;
   document.getElementById('zonaCodigo').style.display='block';
-  document.getElementById('textoEntrarComo').innerHTML='Escribe el código de <b>'+usuarios[idx].nombre+'</b>:';
+  document.getElementById('zonaPin').style.display='none';
+  document.getElementById('textoEntrarComo').innerHTML='Hola <b>'+usuarios[idx].nombre+'</b>, pone tu huella:';
   document.getElementById('codigoEntrar').value='';
+  setTimeout(function(){ entrarConHuella(true); }, 400);
+}
+function mostrarPin(){
+  document.getElementById('zonaPin').style.display='block';
   document.getElementById('codigoEntrar').focus();
 }
 function verificarCodigo(){
@@ -347,13 +356,13 @@ async function registrarHuella(){
     alert('✅ Huella registrada para '+nombre+' en este celular.\nAhora ya puedes entrar con huella.');
   }catch(e){ alert('No se pudo registrar la huella: '+e.message+'\nUsa tu PIN.'); }
 }
-async function entrarConHuella(){
-  if(!huellaDisponible()) return alert('Este celular no soporta huella. Usa tu PIN.');
+async function entrarConHuella(auto){
+  if(!huellaDisponible()){ if(!auto) alert('Este celular no soporta huella. Usa tu PIN.'); else mostrarPin(); return; }
   if(usuarioAEntrar===null || usuarioAEntrar===undefined) return alert('Primero elige tu nombre');
   var nombre=usuarios[usuarioAEntrar].nombre;
   var idGuardado=null;
   try{ idGuardado=localStorage.getItem('dmalu_huella_'+nombre); }catch(e){}
-  if(!idGuardado) return alert('⚠️ Todavía no tienes huella registrada para '+nombre+' en este celular.\nDale a REGISTRAR MI HUELLA primero, o entra con PIN.');
+  if(!idGuardado){ if(!auto) alert('⚠️ Todavía no tienes huella registrada para '+nombre+' en este celular.\nDale a REGISTRAR MI HUELLA primero, o entra con PIN.'); else mostrarPin(); return; }
   try{
     var desafio=new Uint8Array(32); crypto.getRandomValues(desafio);
     var asercion=await navigator.credentials.get({
@@ -365,7 +374,7 @@ async function entrarConHuella(){
       }
     });
     if(asercion){ entrarComo(usuarioAEntrar); }
-  }catch(e){ alert('Huella cancelada o no reconocida.\nUsa tu PIN para entrar.'); }
+  }catch(e){ if(!auto) alert('Huella cancelada o no reconocida.\nUsa tu PIN para entrar.'); else mostrarPin(); }
 }
 var marcas={"BALERINA":["DOBLE A","VIASCAR"],"TENIS DAMA":["EURO","VIAS","PAVIRT","BRATTAR","DIMARS"],"TACOS":["DANIELA","YULIANA","TERRAMODA","MARLIZ","TRICKS","CALZA PERU"],"BOTINES DAMA":["KROATA","MAXATI","JHOSARY","D'ANGELES","EURO","ANTONELLA","ASTOP","POOL","JHORALYS"],"ZAPATOS":["GABYS","D' MAJOR","DUSANTOS","MORENA","YOLY","JHAMILSON","EDDY","QUIMPER","MOROTY","RAFAELLA","RAGUZZA","COQUETA"],"BOTAS":["JHORALYS","JHOSARY"],"CALZADOS VARON":["SIRWAY","FEDERLAND","EURO","VIAS","DIMARS","RIP JACK","NEXFORD","D'MAURUS","TOMMY'S","DNEECOSS","SANTA CRUZ"]};
 var datos={};
@@ -448,11 +457,10 @@ async function cambiar(id,d){
   var nuevo=Math.max(0,(p.cant||0)+d);
   try{ await colInv.doc(id).update({cant:nuevo,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion: d>0 ? '+ Entrada de stock' : '- Salida de stock',ultimoCambioFecha:fechaAhora()}); }catch(e){ alert(e.message); }
 }
-function abrirEditar(id){ var p=datos[id]; var usadas=p.edicionesDetalles||0; if(usadas>=2) return alert('Ya usaste tus 2 ediciones'); editarActualId=id; document.getElementById('editarInfo').innerHTML='<b>'+p.marca+'</b> - Te quedan '+(2-usadas)+' ediciones'; document.getElementById('editarTexto').value=p.detalles||''; document.getElementById('modalEditar').style.display='flex'; }
+function abrirEditar(id){ var p=datos[id]; editarActualId=id; document.getElementById('editarInfo').innerHTML='<b>'+p.marca+'</b>'; document.getElementById('editarTexto').value=p.detalles||''; document.getElementById('modalEditar').style.display='flex'; }
 function cerrarEditar(){ document.getElementById('modalEditar').style.display='none'; }
 async function guardarEdicion(){
-  var p=datos[editarActualId]; var usadas=p.edicionesDetalles||0; if(usadas>=2) return alert('Ya no puedes');
-  try{ await colInv.doc(editarActualId).update({detalles:document.getElementById('editarTexto').value,edicionesDetalles:usadas+1,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Editó los detalles',ultimoCambioFecha:fechaAhora()}); cerrarEditar(); alert('Guardado por '+nombreUsuarioActual()+' - Te queda '+(1-usadas)+' edición'); }catch(e){ alert(e.message); }
+  try{ await colInv.doc(editarActualId).update({detalles:document.getElementById('editarTexto').value,ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Editó los detalles',ultimoCambioFecha:fechaAhora()}); cerrarEditar(); alert('Guardado'); }catch(e){ alert(e.message); }
 }
 function abrirVenta(id){ ventaActualId=id; var p=datos[id]; document.getElementById('ventaInfo').innerHTML='<b>'+p.marca+'</b> - '+p.categoria+'<br>'+p.codigo+' | Talla '+p.talla+' | '+p.numeroTaco+'<br>Stock: <b>'+p.cant+'</b>'; document.getElementById('ventaPrecio').value=p.pv; document.getElementById('ventaCant').value=1; if(usuarioActual) document.getElementById('ventaVendedorModal').value=usuarioActual.nombre; actualizarTotalVenta(); document.getElementById('modalVenta').style.display='flex'; }
 document.getElementById('ventaPrecio').addEventListener('input', actualizarTotalVenta);
@@ -565,10 +573,10 @@ function mostrar(){
     if(p.categoria!==catActual){ catActual=p.categoria; marcaActual=''; tallaActual=''; html+='<div class="grupo-cat">📦 '+catActual+'</div>'; }
     if(p.marca!==marcaActual){ marcaActual=p.marca; tallaActual=''; html+='<div class="grupo-marca">👟 '+marcaActual+'</div>'; }
     if(String(p.talla)!==tallaActual){ tallaActual=String(p.talla); html+='<div class="grupo-talla">📏 Talla '+tallaActual+'</div>'; }
-    var id=p.codigo; var img=p.foto||'https://via.placeholder.com/400x300?text=DMALU'; var usadas=p.edicionesDetalles||0;
-    html+='<div class="prod"><img src="'+img+'"><div class="info"><span><span class="badge">'+p.categoria+'</span></span><b>'+p.marca+' - T'+p.talla+'</b><small>'+p.codigo+' • '+p.color+'</small><div class="espec">👠 '+p.numeroTaco+' • 🦶 '+(p.tipoPlanta||'-')+'</div><div>Venta: <b>'+p.pv+' Bs.</b> • <span class="stock">Stock: '+p.cant+'</span></div>';
+    var id=p.codigo; var img=p.foto||'https://via.placeholder.com/400x300?text=DMALU';
+    html+='<div class="prod"><img src="'+img+'"><div class="info"><span><span class="badge">'+p.categoria+'</span></span><b>'+p.marca+' - T'+p.talla+'</b><small>'+p.codigo+' • '+p.color+'</small><div class="espec">👠 '+p.numeroTaco+' • 🦶 '+(p.tipoPlanta||'-')+'</div><div><span class="stock">Stock: '+p.cant+'</span></div>';
     html+='<div class="ver-mas" onclick="toggleDetalle(\''+id+'\')">Ver detalles / quién lo registró ▼</div>';
-    html+='<div id="det-'+id+'" style="display:none"><div class="detalles-box">📝 '+(p.detalles||'Sin detalles')+'<br><small>Ediciones: '+usadas+'/2</small></div><div class="cambio-por">👤 Por: <b>'+(p.registradoPor||'-')+'</b><br>🔄 '+(p.ultimoCambioAccion||'-')+' por <b>'+(p.ultimoCambioPor||'-')+'</b><br><small>'+(p.ultimoCambioFecha||'')+'</small></div></div>';
+    html+='<div id="det-'+id+'" style="display:none"><div class="detalles-box">📝 '+(p.detalles||'Sin detalles')+'</div><div class="cambio-por">👤 Por: <b>'+(p.registradoPor||'-')+'</b><br><small>'+(p.ultimoCambioFecha||'')+'</small></div></div>';
     html+='<div class="btn-row"><button class="btn-editar btn-mini full-btn" onclick="abrirEditar(\''+id+'\')">✏️ Editar Detalles</button></div></div></div>';
   });
   document.getElementById('lista').innerHTML=html||'<p style="grid-column:1/3;text-align:center">Sin productos todavía - Conectado a la nube ☁️</p>';
