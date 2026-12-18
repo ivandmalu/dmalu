@@ -190,23 +190,19 @@ label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;
 <img id="previewFoto" class="foto-preview">
 <p style="font-size:11px;color:#666;text-align:center;margin:2px 0">Si ya existe foto de ese modelo, se copia sola aunque no subas foto.</p>
 <div class="grid-form">
-<div class="full"><label>👟 MARCA</label><input id="marca" list="listaMarcas" placeholder="Ej: DOBLE A o escribe una nueva"><datalist id="listaMarcas"></datalist></div>
-<div class="full"><label>📦 MODELO</label><input id="modelo" list="listaModelos" placeholder="Ej: BAL-DOBLEA o escribe uno nuevo"><datalist id="listaModelos"></datalist></div>
-<div><label>📏 TALLA</label><input id="talla" list="listaTallas" placeholder="Ej: 38"><datalist id="listaTallas"></datalist></div>
-<div><label>🎨 COLOR</label><input id="color" list="listaColores" placeholder="Ej: Negro"><datalist id="listaColores"></datalist></div>
-<div><label>👠 TACO</label><input id="numeroTaco" list="listaTacos" placeholder="Ej: Taco 7"><datalist id="listaTacos"></datalist></div>
-<div><label>🦶 PLANTA</label><input id="tipoPlanta" list="listaPlantas" placeholder="Ej: Plataforma"><datalist id="listaPlantas"></datalist></div>
+<div class="full"><label>👟 MARCA ▼</label><select id="marcaSel" onchange="elegirCatalogo('marca')"></select><input id="marca" placeholder="Escribe marca nueva" style="display:none"></div>
+<div class="full"><label>📦 MODELO ▼</label><select id="modeloSel" onchange="elegirCatalogo('modelo')"></select><input id="modelo" placeholder="Escribe modelo nuevo" style="display:none"></div>
+<div><label>📏 TALLA ▼</label><select id="tallaSel" onchange="elegirCatalogo('talla')"></select><input id="talla" placeholder="Nueva talla" style="display:none"></div>
+<div><label>🎨 COLOR ▼</label><select id="colorSel" onchange="elegirCatalogo('color')"></select><input id="color" placeholder="Nuevo color" style="display:none"></div>
+<div><label>👠 TACO ▼</label><select id="tacoSel" onchange="elegirCatalogo('numeroTaco')"></select><input id="numeroTaco" placeholder="Nuevo taco" style="display:none"></div>
+<div><label>🦶 PLANTA ▼</label><select id="plantaSel" onchange="elegirCatalogo('tipoPlanta')"></select><input id="tipoPlanta" placeholder="Nueva planta" style="display:none"></div>
 <div class="full"><label>📝 DETALLES</label><textarea id="detalles" placeholder="Ej: Proveedor El Alto..." rows="2"></textarea></div>
 <div><input id="precioC" type="number" placeholder="Compra Bs."></div>
 <div><input id="precioV" type="number" placeholder="Venta Bs."></div>
 <div class="full"><label>📦 CANTIDAD</label><select id="cantidad"></select></div>
 </div>
-<p style="font-size:11px;color:#1E7A34;text-align:center">💡 Si escribes algo nuevo, se guarda en la nube y ya queda para elegir después.</p>
+<p style="font-size:11px;color:#1E7A34;text-align:center">💡 Apretas ▼, eliges de la lista. Si es nuevo, eliges ✏️ Escribir nueva... y se guarda en la nube.</p>
 <button class="btn-main" onclick="agregar()">💾 GUARDAR EN LA NUBE</button>
-<button class="btn-venta" onclick="agregarVariantes()">⚡ REGISTRAR TODAS LAS TALLAS / COLORES DE ESTE MODELO</button>
-<p style="font-size:11px;color:#666;text-align:center;margin:2px 0">Usa la misma foto, mismo modelo, solo cambia talla y color.<br>Escribe tallas separadas por coma: 36,37,38,39</p>
-<input id="tallasVariantes" placeholder="Tallas: Ej: 36,37,38,39">
-<input id="coloresVariantes" placeholder="Colores: Ej: Negro,Nude,Café">
 </div>
 
 <div class="titulo-seccion">📦 MI STOCK ACTUAL - EN VIVO</div>
@@ -279,13 +275,28 @@ var usuarioActual=null;
 var usuarioAEntrar=null;
 var vistaActual='mosaico';
 var catalogos={marcas:["DOBLE A","VIASCAR","EURO","VIAS","PAVIRT","BRATTAR","DIMARS","DANIELA","YULIANA","TERRAMODA","MARLIZ","TRICKS","CALZA PERU","KROATA","MAXATI","JHOSARY","D'ANGELES","ANTONELLA","ASTOP","POOL","JHORALYS","GABYS","D' MAJOR","DUSANTOS","MORENA","YOLY","JHAMILSON","EDDY","QUIMPER","MOROTY","RAFAELLA","RAGUZZA","COQUETA","SIRWAY","FEDERLAND","RIP JACK","NEXFORD","D'MAURUS","TOMMY'S","DNEECOSS","SANTA CRUZ"],modelos:["BAL-DOBLEA"],tallas:["32","33","34","35","36","37","38","39","40","41","42","43","44"],colores:["Negro","Blanco","Nude","Café","Rojo","Rosado","Beige","Azul","Gris"],tacos:["Sin taco","Taco 3","Taco 5","Taco 7","Taco 9","Taco 11","Taco 12","Taco 15"],plantas:["Sin planta / Normal","Plataforma","Planta Baja","Planta Alta","Cuña","Plataforma Alta","Plana / Flat","Planta de Goma","Planta de Suela"]};
+function llenarSelectCatalogo(selId, lista){
+  var sel=document.getElementById(selId);
+  if(!sel) return;
+  var actual=sel.value;
+  sel.innerHTML='<option value="">-- Elige --</option>'+lista.map(function(t){return '<option value="'+t+'">'+t+'</option>';}).join('')+'<option value="__NUEVA__">✏️ Escribir nueva...</option>';
+  if(actual && lista.indexOf(actual)!==-1) sel.value=actual;
+}
+function elegirCatalogo(tipo){
+  var mapa={marca:'marcaSel',modelo:'modeloSel',talla:'tallaSel',color:'colorSel',numeroTaco:'tacoSel',tipoPlanta:'plantaSel'};
+  var sel=document.getElementById(mapa[tipo]);
+  var inp=document.getElementById(tipo);
+  if(!sel || !inp) return;
+  if(sel.value==='__NUEVA__'){ inp.style.display='block'; inp.value=''; inp.focus(); }
+  else { inp.style.display='none'; inp.value=sel.value; }
+}
 function cargarCatalogosUI(){
-  document.getElementById('listaMarcas').innerHTML=(catalogos.marcas||[]).map(function(t){return '<option value="'+t+'">';}).join('');
-  document.getElementById('listaModelos').innerHTML=(catalogos.modelos||[]).map(function(t){return '<option value="'+t+'">';}).join('');
-  document.getElementById('listaTallas').innerHTML=(catalogos.tallas||[]).map(function(t){return '<option value="'+t+'">';}).join('');
-  document.getElementById('listaColores').innerHTML=(catalogos.colores||[]).map(function(t){return '<option value="'+t+'">';}).join('');
-  document.getElementById('listaTacos').innerHTML=(catalogos.tacos||[]).map(function(t){return '<option value="'+t+'">';}).join('');
-  document.getElementById('listaPlantas').innerHTML=(catalogos.plantas||[]).map(function(t){return '<option value="'+t+'">';}).join('');
+  llenarSelectCatalogo('marcaSel', catalogos.marcas||[]);
+  llenarSelectCatalogo('modeloSel', catalogos.modelos||[]);
+  llenarSelectCatalogo('tallaSel', catalogos.tallas||[]);
+  llenarSelectCatalogo('colorSel', catalogos.colores||[]);
+  llenarSelectCatalogo('tacoSel', catalogos.tacos||[]);
+  llenarSelectCatalogo('plantaSel', catalogos.plantas||[]);
 }
 async function guardarEnCatalogo(tipo, valor){
   valor=(valor||'').trim(); if(!valor) return;
@@ -497,10 +508,10 @@ async function agregar(){
   var colorVal=document.getElementById('color').value.trim();
   var tacoVal=document.getElementById('numeroTaco').value.trim();
   var plantaVal=document.getElementById('tipoPlanta').value.trim();
-  if(!marcaVal) return alert('Escribe la Marca');
-  if(!modeloVal) return alert('Escribe el Modelo');
-  if(!tallaVal) return alert('Escribe la Talla');
-  if(!colorVal) return alert('Escribe el Color');
+  if(!marcaVal) return alert('Elige la Marca');
+  if(!modeloVal) return alert('Elige el Modelo');
+  if(!tallaVal) return alert('Elige la Talla');
+  if(!colorVal) return alert('Elige el Color');
   await guardarEnCatalogo('marcas', marcaVal);
   await guardarEnCatalogo('modelos', modeloVal);
   await guardarEnCatalogo('tallas', tallaVal);
@@ -517,40 +528,6 @@ async function agregar(){
   }
   var obj={codigo:id,modelo:modeloVal,categoria:'CALZADO',marca:marcaVal,numeroTaco:tacoVal,tipoPlanta:plantaVal,talla:tallaVal,color:colorVal,detalles:document.getElementById('detalles').value,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:+document.getElementById('cantidad').value||0,foto:fotoFinal,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
   try{ await colInv.doc(id+'-'+colorVal.toUpperCase()).set(obj); alert('Guardado en la nube por '+nombreUsuarioActual()+' - '+marcaVal+' '+modeloVal); fotoBase64=""; var prev=document.getElementById('previewFoto'); if(prev){ prev.src=''; prev.style.display='none'; } }catch(e){ alert('Error nube: '+e.message); }
-}
-async function agregarVariantes(){
-  var marcaVal=document.getElementById('marca').value.trim().toUpperCase();
-  var modeloVal=document.getElementById('modelo').value.trim().toUpperCase();
-  var tacoVal=document.getElementById('numeroTaco').value.trim();
-  var plantaVal=document.getElementById('tipoPlanta').value.trim();
-  if(!marcaVal || !modeloVal) return alert('Primero escribe Marca y Modelo, Ej: DOBLE A / BAL-DOBLEA');
-  var tallas=(document.getElementById('tallasVariantes').value||'').split(',').map(function(t){return t.trim()}).filter(function(t){return t});
-  var colores=(document.getElementById('coloresVariantes').value||'').split(',').map(function(c){return c.trim()}).filter(function(c){return c});
-  if(tallas.length===0) return alert('Escribe las tallas: 36,37,38');
-  if(colores.length===0) colores=[document.getElementById('color').value||'Negro'];
-  await guardarEnCatalogo('marcas', marcaVal);
-  await guardarEnCatalogo('modelos', modeloVal);
-  tallas.forEach(function(t){ guardarEnCatalogo('tallas', t); });
-  colores.forEach(function(c){ guardarEnCatalogo('colores', c); });
-  await guardarEnCatalogo('tacos', tacoVal);
-  await guardarEnCatalogo('plantas', plantaVal);
-  var cant=+document.getElementById('cantidad').value||0;
-  var fotoFinal=fotoBase64;
-  if(!fotoFinal){
-    Object.keys(datos).forEach(function(k){ var p=datos[k]; if(p.marca===marcaVal && modeloDeProducto(p)===modeloVal && p.foto) fotoFinal=p.foto; });
-  }
-  var creados=0;
-  for(var ti=0; ti<tallas.length; ti++){
-    for(var ci=0; ci<colores.length; ci++){
-      var idNuevo=(modeloVal+'-'+tallas[ti]).toUpperCase();
-      var existe=Object.keys(datos).some(function(k){ return datos[k].codigo===idNuevo && (datos[k].color||'').toLowerCase()===colores[ci].toLowerCase(); });
-      if(existe) continue;
-      var obj={codigo:idNuevo,modelo:modeloVal,categoria:'CALZADO',marca:marcaVal,numeroTaco:tacoVal,tipoPlanta:plantaVal,talla:tallas[ti],color:colores[ci],detalles:document.getElementById('detalles').value,pc:+document.getElementById('precioC').value||0,pv:+document.getElementById('precioV').value||0,cant:cant,foto:fotoFinal,registradoPor:nombreUsuarioActual(),ultimoCambioPor:nombreUsuarioActual(),ultimoCambioAccion:'Registró el producto',ultimoCambioFecha:fechaAhora()};
-      await colInv.doc(idNuevo+'-'+colores[ci].toUpperCase()).set(obj);
-      creados++;
-    }
-  }
-  alert('✅ Se crearon '+creados+' variantes con la misma foto.\nModelo: '+modeloVal+'\nTallas: '+tallas.join(', ')+'\nColores: '+colores.join(', '));
 }
 async function cambiar(id,d){
   var p=datos[id]; if(!p) return;
