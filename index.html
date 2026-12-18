@@ -80,7 +80,7 @@ label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;
 .vista-btns button{flex:1;padding:9px;font-size:13px;background:#fff;color:#0F2A44;border:2px solid #0F2A44}
 .vista-btns button.activo{background:#0F2A44;color:#E8D48B}
 .ver-mas{font-size:11px;color:#0F2A44;text-decoration:underline;cursor:pointer;text-align:center}
-/* BIENVENIDA RAPIDA */
+/* BIENVENIDA 1.5 SEG */
 #bienvenida{position:fixed;inset:0;background:#0F2A44;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
 #bienvenida.mostrar{display:flex;animation:entradaBienvenida .25s ease}
 #bienvenida.salir{animation:salidaBienvenida .3s ease forwards}
@@ -88,7 +88,7 @@ label.foto-btn{display:block;background:#F8F8F8;padding:11px;border-radius:10px;
 #bienvenida h2{color:#E8D48B;font-size:30px;margin:16px 0 4px;animation:subir .3s ease .1s both}
 #bienvenida p{color:#fff;font-size:17px;margin:0;animation:subir .3s ease .2s both}
 #bienvenida .barra{width:180px;height:5px;background:#ffffff22;border-radius:20px;margin-top:18px;overflow:hidden}
-#bienvenida .barra i{display:block;height:100%;width:50%;background:#E8D48B;border-radius:20px;animation:carga .8s ease forwards}
+#bienvenida .barra i{display:block;height:100%;width:50%;background:#E8D48B;border-radius:20px;animation:carga 1.4s ease forwards}
 @keyframes entradaBienvenida{from{opacity:0}to{opacity:1}}
 @keyframes salidaBienvenida{to{opacity:0;transform:scale(1.05)}}
 @keyframes logoZoom{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
@@ -269,7 +269,7 @@ function leerSeguro(clave, defecto){ try{ var v=localStorage.getItem(clave); ret
 function guardarSeguro(clave, valor){ try{ localStorage.setItem(clave, JSON.stringify(valor)); }catch(e){} }
 function fechaAhora(){ var a=new Date(); return a.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+a.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:true}); }
 function nombreUsuarioActual(){ return usuarioActual ? usuarioActual.nombre : 'Sin usuario'; }
-var usuarios=[];
+var usuarios=leerSeguro('dmalu_usuarios_cache',[]);
 var usuarioActual=null;
 var usuarioAEntrar=null;
 var vistaActual='mosaico';
@@ -309,7 +309,7 @@ function pedirCodigo(idx){
   document.getElementById('zonaPin').style.display='none';
   document.getElementById('textoEntrarComo').innerHTML='Hola <b>'+usuarios[idx].nombre+'</b>, pone tu huella:';
   document.getElementById('codigoEntrar').value='';
-  setTimeout(function(){ entrarConHuella(true); }, 400);
+  setTimeout(function(){ entrarConHuella(true); }, 50);
 }
 function mostrarPin(){
   document.getElementById('zonaPin').style.display='block';
@@ -353,7 +353,7 @@ function entrarComo(idx){
   setTimeout(function(){
     b.classList.add('salir');
     setTimeout(function(){ b.classList.remove('mostrar','salir'); }, 300);
-  }, 900);
+  }, 1500);
 }
 function cerrarSesion(){
   usuarioActual=null;
@@ -692,6 +692,7 @@ colVentas.orderBy("timestamp","desc").limit(500).onSnapshot(function(snap){
 colUsuarios.onSnapshot(function(snap){
   usuarios=[];
   snap.forEach(function(doc){ var d=doc.data(); d._id=doc.id; usuarios.push(d); });
+  guardarSeguro('dmalu_usuarios_cache', usuarios);
   mostrarLogin();
 });
 mostrar(); mostrarVentas(); mostrarLogin();
